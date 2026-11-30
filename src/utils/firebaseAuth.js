@@ -12,6 +12,18 @@ import {
 import { auth, googleProvider } from "../firebase";
 import { storeUserOnLogin } from "./userProfile";
 
+export function getFirebaseMaintenanceMessage(error) {
+  const details = `${error?.code || ""} ${error?.message || ""}`.toLowerCase();
+  if (
+    details.includes("consumer") &&
+    /projects\/\d+/.test(details) &&
+    details.includes("suspend")
+  ) {
+    return "Our database is currently under maintenance. We'll be back soon. Please try again later.";
+  }
+  return null;
+}
+
 // Every successful sign-in mirrors the account into Firestore as users/{email-prefix}, so
 // the document is stored on login instead of only when /profile is saved.
 // Best-effort by design: auth must never fail because Firestore is unreachable

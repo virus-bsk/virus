@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { loginWithEmail, loginWithGoogle } from "../utils/firebaseAuth";
+import {
+  getFirebaseMaintenanceMessage,
+  loginWithEmail,
+  loginWithGoogle,
+} from "../utils/firebaseAuth";
 import bskimg from "../assets/bskimg.svg";
 
 function Login() {
@@ -31,21 +35,22 @@ function Login() {
       navigate(from, { replace: true });
     } catch (err) {
       const code = err?.code || "";
-      let msg = "Login failed. Please try again.";
+      const maintenanceMessage = getFirebaseMaintenanceMessage(err);
+      let msg = maintenanceMessage || "Login failed. Please try again.";
 
-      if (
+      if (!maintenanceMessage && (
         code === "auth/invalid-credential" ||
         code === "auth/wrong-password" ||
         code === "auth/invalid-login-credentials"
-      ) {
+      )) {
         msg =
           "Invalid email or password. You can also login with Google account.";
-      } else if (code === "auth/user-not-found") {
+      } else if (!maintenanceMessage && code === "auth/user-not-found") {
         msg =
           "No account found with this email. You can also login with Google account.";
-      } else if (code === "auth/too-many-requests") {
+      } else if (!maintenanceMessage && code === "auth/too-many-requests") {
         msg = "Too many failed attempts. Please try again later.";
-      } else if (err?.message) {
+      } else if (!maintenanceMessage && err?.message) {
         msg = err.message;
       }
 
@@ -68,7 +73,10 @@ function Login() {
       );
       navigate(from, { replace: true });
     } catch (err) {
-      const msg = err?.message || "Google login failed. Please try again.";
+      const msg =
+        getFirebaseMaintenanceMessage(err) ||
+        err?.message ||
+        "Google login failed. Please try again.";
       setError(msg);
       console.error("Google login error:", err);
     }

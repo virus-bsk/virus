@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { registerWithEmail } from "../utils/firebaseAuth";
+import {
+  getFirebaseMaintenanceMessage,
+  registerWithEmail,
+} from "../utils/firebaseAuth";
 import "./Register.css";
 
 function Register() {
@@ -39,18 +42,19 @@ function Register() {
       navigate("/");
     } catch (err) {
       const code = err?.code || "";
-      let msg = "Registration failed. Please try again.";
+      const maintenanceMessage = getFirebaseMaintenanceMessage(err);
+      let msg = maintenanceMessage || "Registration failed. Please try again.";
 
-      if (code === "auth/email-already-in-use") {
+      if (!maintenanceMessage && code === "auth/email-already-in-use") {
         msg =
           "This email is already registered. Please use a different email or sign in.";
-      } else if (code === "auth/invalid-email") {
+      } else if (!maintenanceMessage && code === "auth/invalid-email") {
         msg = "Please enter a valid email address.";
-      } else if (code === "auth/weak-password") {
+      } else if (!maintenanceMessage && code === "auth/weak-password") {
         msg = "Password is too weak. Please use a stronger password.";
-      } else if (code === "auth/too-many-requests") {
+      } else if (!maintenanceMessage && code === "auth/too-many-requests") {
         msg = "Too many attempts. Please try again later.";
-      } else if (err?.message) {
+      } else if (!maintenanceMessage && err?.message) {
         msg = err.message;
       }
 
