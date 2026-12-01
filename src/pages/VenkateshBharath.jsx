@@ -49,7 +49,7 @@ import {
   SiSpring,
 } from "react-icons/si";
 import { loadPortfolioProfile } from "../services/portfolioProfile";
-import { loadPortfolioSkills } from "../services/portfolioSkills";
+import { getExperienceYears } from "../utils/portfolioExperience";
 import BrandLoader from "../components/BrandLoader";
 import "./VenkateshBharath.css";
 
@@ -75,6 +75,7 @@ const SKILL_ICONS = {
   "SQL Server": <FaDatabase />,
   "Oracle Database": <FaDatabase />,
   "Google BigQuery": <SiGooglebigquery />,
+  "Apache Cassandra": <FaDatabase />,
   Maven: <SiApachemaven />,
   Jenkins: <SiJenkins />,
   SonarQube: <FaCode />,
@@ -115,6 +116,8 @@ const SKILL_ICONS = {
   "GitHub Copilot": <FaGithub />,
   "Prompt Engineering": <FaCode />,
   "Agentic AI": <FaRobot />,
+  "RAG (Retrieval-Augmented Generation)": <FaBrain />,
+  "Vector Databases": <FaDatabase />,
 };
 
 const FEATURED_SKILLS = {
@@ -125,6 +128,8 @@ const FEATURED_SKILLS = {
     "GitHub Copilot",
     "Prompt Engineering",
     "Agentic AI",
+    "RAG (Retrieval-Augmented Generation)",
+    "Vector Databases",
   ],
 };
 
@@ -159,6 +164,8 @@ const SKILL_CATEGORY_ORDER = [
   "devops",
   "tools",
   "cloud",
+  "testing",
+  "concepts",
   "ai & developer tools",
 ];
 
@@ -174,8 +181,8 @@ const SKILL_CATEGORY_LABELS = {
   devops: "Tools",
   tools: "Tools",
   cloud: "Cloud",
-  concepts: "Core Concepts",
   testing: "Testing",
+  concepts: "Core Concepts",
 };
 
 function getDisplaySkills(category, skills) {
@@ -371,24 +378,6 @@ const COMPANY_LOGO_ASSETS = [
 ];
 const BSK_CODING_URL = "https://bskcoding.com/";
 
-function getCompanyLogoAssets(organization) {
-  const name = (organization.name || "").split(/\s*\(client:/i)[0].trim();
-  const matchingAsset = COMPANY_LOGO_ASSETS.find(
-    (asset) =>
-      !["American Express", "PayPal"].includes(asset.name) &&
-      asset.pattern.test(name),
-  );
-  if (matchingAsset) return [matchingAsset];
-
-  const logoAsset = COMPANY_LOGO_ASSETS.find(
-    (asset) =>
-      !["American Express", "PayPal"].includes(asset.name) &&
-      asset.name.replace(/[^a-z]/gi, "").toLowerCase() ===
-      organization.logo?.replace(/[^a-z]/gi, "").toLowerCase(),
-  );
-  return logoAsset ? [logoAsset] : [];
-}
-
 function getProjectBrand(project) {
   const name = project.name || "";
   if (/\bmars\b/i.test(name)) {
@@ -420,6 +409,22 @@ function renderProjectBrand(project) {
   );
 }
 
+function renderExperienceCompanyLogo(company) {
+  const asset = COMPANY_LOGO_ASSETS.find((item) =>
+    item.pattern.test(company.name),
+  );
+  if (!asset) return company.name;
+
+  return (
+    <img
+      className="vb-company-logo-image"
+      src={asset.src}
+      alt={company.name}
+      title={asset.name}
+    />
+  );
+}
+
 function renderCertificationLogo(certification) {
   if (BRAND_LOGOS[certification.logo]) return BRAND_LOGOS[certification.logo];
 
@@ -446,29 +451,6 @@ function renderCertificationLogo(certification) {
     <span className="vb-brand-wordmark">
       {issuer.slice(0, 2).toUpperCase()}
     </span>
-  );
-}
-
-function renderOrganizationLogo(organization) {
-  const assets = getCompanyLogoAssets(organization);
-  if (assets.length) {
-    return assets.map((asset) => (
-      <img
-        className="vb-company-logo-image"
-        key={asset.name}
-        src={asset.src}
-        alt=""
-        title={asset.name}
-      />
-    ));
-  }
-  if (BRAND_LOGOS[organization.logo]) {
-    return <i aria-hidden="true">{BRAND_LOGOS[organization.logo]}</i>;
-  }
-  return (
-    <b aria-hidden="true">
-      {organization.wordmark || organization.name.slice(0, 3).toUpperCase()}
-    </b>
   );
 }
 
@@ -512,7 +494,15 @@ function getPublicProfile(profile) {
         ? profile.skills
         : {},
     ),
-    stats: Array.isArray(profile.stats) ? profile.stats : [],
+    stats: [
+      {
+        value: `${getExperienceYears(profile.experienceStartDate)}+`,
+        label: "Years of Experience",
+      },
+      ...(Array.isArray(profile.stats) ? profile.stats : []).filter(
+        (stat) => !/experience/i.test(stat.label || ""),
+      ),
+    ],
     goals: Array.isArray(profile.goals) ? profile.goals : [],
     hobbies: getPublicHobbies(
       Array.isArray(profile.hobbies) ? profile.hobbies : [],
@@ -960,46 +950,22 @@ function VenkateshBharath() {
   useEffect(() => {
     let active = true;
     loadPortfolioProfile()
-      .then((savedProfile) => {
-        if (!savedProfile) {
-          throw new Error("The public portfolio profile has not been published.");
+      .then((portfolioData) => {
+        if (!portfolioData) {
+          throw new Error("The static portfolio data is empty.");
         }
-        if (active) setProfile(getPublicProfile(savedProfile));
+        if (active) setProfile(getPublicProfile(portfolioData));
       })
       .catch((error) => {
-        console.error("Could not load the saved portfolio profile.", error);
+        console.error("Could not load static portfolio data.", error);
         if (active) {
           setProfileLoadError(
-            error.message === "The public portfolio profile has not been published."
-              ? error.message
-              : "Could not load the latest saved portfolio information.",
+            "Could not load portfolio data. Check src/data/portfolio/db.json.",
           );
         }
       })
       .finally(() => {
         if (active) setProfileLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Load skills independently from Firestore so they are not
-  // dynamically initialized from the profile JSON blob.
-  useEffect(() => {
-    let active = true;
-    loadPortfolioSkills()
-      .then((loadedSkills) => {
-        if (active && loadedSkills && typeof loadedSkills === "object") {
-          setProfile((current) => ({
-            ...current,
-            skills: mergePortfolioSkills(loadedSkills),
-          }));
-        }
-      })
-      .catch((error) => {
-        console.error("Could not load portfolio skills from Firestore.", error);
       });
 
     return () => {
@@ -1115,11 +1081,7 @@ function VenkateshBharath() {
   if (profileLoadError) {
     return (
       <main className="vb-portfolio vb-profile-status" role="status">
-        {profileLoadError.includes("not been published")
-          ? "Portfolio details have not been published yet."
-          : "Portfolio details are temporarily unavailable."}{" "}
-        The portfolio owner can update them from the Portfolio tab in the{" "}
-        <a href="/bsk-admin-97">admin console</a>.
+        {profileLoadError}
       </main>
     );
   }
@@ -1351,21 +1313,13 @@ function VenkateshBharath() {
                     <div className="vb-experience-heading">
                       <div>
                         <h3>{renderEmphasis(experience.role)}</h3>
-                        <div
-                          className="vb-experience-organizations"
-                          aria-label={experience.company
-                            .map((organization) => organization.name)
-                            .join(" and ")}
-                        >
+                        <div className="vb-experience-organizations">
                           {experience.company.map((organization) => (
                             <span
-                              className="vb-company-logo"
-                              data-company={organization.name}
-                              role="img"
-                              aria-label={organization.name}
+                              className="vb-experience-company"
                               key={organization.name}
                             >
-                              {renderOrganizationLogo(organization)}
+                              {renderExperienceCompanyLogo(organization)}
                             </span>
                           ))}
                         </div>

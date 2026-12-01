@@ -548,7 +548,7 @@
 }
 
 .vb-section {
-  padding-block: 108px;
+  padding-block: 72px;
   scroll-margin-top: 92px;
 }
 
@@ -760,25 +760,17 @@
 .vb-experience-organizations {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 14px;
   margin-top: 8px;
 }
 
-.vb-company-logo {
+.vb-experience-company {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--vb-muted);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 550;
-}
-
-.vb-company-logo i {
-  display: inline-flex;
-  align-items: center;
-  color: var(--vb-accent);
-  font-size: 1.1rem;
-  font-style: normal;
+  line-height: 1.5;
 }
 
 .vb-company-logo-image {
@@ -821,21 +813,6 @@
 .vb-company-logo-image[title="PayPal"] {
   filter: invert(19%) sepia(97%) saturate(2139%) hue-rotate(207deg)
     brightness(86%) contrast(106%);
-}
-
-.vb-company-logo[data-company="American Express"] i {
-  color: #1768ac;
-}
-
-.vb-company-logo[data-company="PayPal"] i {
-  color: #003087;
-}
-
-.vb-company-logo b {
-  color: var(--vb-accent);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
 }
 
 .vb-experience-period {
@@ -1050,10 +1027,6 @@
   height: 24px;
 }
 
-.vb-project-brand > span:last-child {
-  white-space: nowrap;
-}
-
 .vb-project-arrow {
   display: inline-flex;
   color: var(--vb-accent);
@@ -1181,17 +1154,17 @@
 
 .vb-skills-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   align-items: stretch;
-  gap: 14px;
+  gap: 18px;
 }
 
 .vb-skill-card {
   position: relative;
   overflow: hidden;
-  min-height: 145px;
-  padding: 17px;
+  min-height: 160px;
+  padding: 20px;
   border: 1px solid rgba(48, 69, 111, 0.1);
   border-radius: 16px;
   background:
@@ -1254,18 +1227,18 @@
   min-width: 0;
   flex: 1;
   color: var(--vb-ink);
-  font-size: 0.88rem;
+  font-size: 0.94rem;
   font-weight: 650;
   line-height: 1.35;
 }
 
 .vb-skill-count {
   flex: 0 0 auto;
-  padding: 3px 6px;
+  padding: 4px 7px;
   border-radius: 999px;
   background: #eef2f8;
   color: #62708a;
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -1274,13 +1247,13 @@
 }
 
 .vb-skill-tags span {
-  gap: 5px;
-  padding: 6px 8px;
+  gap: 6px;
+  padding: 7px 10px;
   border-color: rgba(49, 89, 221, 0.1);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.8);
   color: #35435e;
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 600;
   transition:
     border-color 160ms ease,
@@ -1563,7 +1536,7 @@
 }
 
 .vb-contact-section {
-  padding-block: 100px;
+  padding-block: 72px;
   border-top: 1px solid var(--vb-line);
   background:
     radial-gradient(
@@ -1897,6 +1870,11 @@
 }
 
 @media (max-width: 900px) {
+  .vb-section,
+  .vb-contact-section {
+    padding-block: 64px;
+  }
+
   .vb-site-header {
     padding-inline: 24px;
   }
@@ -2044,7 +2022,11 @@
   }
 
   .vb-section {
-    padding-block: 78px;
+    padding-block: 52px;
+  }
+
+  .vb-contact-section {
+    padding-block: 52px;
   }
 
   .vb-section-heading {

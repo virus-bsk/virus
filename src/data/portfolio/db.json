@@ -1,0 +1,331 @@
+{
+  "name": "Venkatesh Bharath",
+  "headline": "Full Stack Developer",
+  "location": "Bangalore, Karnataka, India",
+  "email": "bharathbsk97@gmail.com",
+  "website": "https://bskcoding.com/",
+  "linkedin": "https://www.linkedin.com/in/venkatesh-bharath-3874a11a6",
+  "github": "https://github.com/Venkatesh-Bharath",
+  "leetcode": "https://leetcode.com/bharathbsk97/",
+  "youtube": "https://www.youtube.com/@bskcoding",
+  "avatar": "",
+  "summary": "**Full Stack Developer with 5+ years of experience** building enterprise applications, including **fintech platforms for PayPal and American Express**. I work across **Java, Spring Boot, microservices, REST APIs, reactive systems, Kafka, and React**, delivering high-volume services handling **11M+ daily requests** and supporting **99.9% availability**. I’m adopting **AI-assisted development tools** and expanding my skills in **generative AI integrations** to build smarter, more efficient applications.",
+  "experienceStartDate": "2021-11-02",
+  "experience": [
+    {
+      "role": "Technical Specialist",
+      "company": [
+        {
+          "name": "Zensar Technologies"
+        }
+      ],
+      "period": "May 2026 - Present",
+      "location": "Hybrid - Bangalore, Karnataka, India",
+      "points": [
+        "Developing scalable enterprise applications using Java, Spring Boot, and microservices for American Express financial platforms.",
+        "Building and maintaining secure, scalable REST APIs for low-latency transaction processing.",
+        "Implementing reactive programming with Project Reactor and Spring WebFlux for asynchronous, high-throughput workflows.",
+        "Using Apache Kafka for real-time event-driven communication across microservices.",
+        "Designing resilient microservices with centralized logging, exception handling, caching, and performance optimization.",
+        "Collaborating with cross-functional teams on feature delivery, production support, and cloud-native enhancements."
+      ]
+    },
+    {
+      "role": "Software Engineer",
+      "company": [
+        {
+          "name": "ACL Digital"
+        }
+      ],
+      "period": "September 2024 - May 2026",
+      "location": "Remote - Bangalore, Karnataka, India",
+      "points": [
+        "Developed PayPal's Customer Orchestration Service, handling 11M+ daily requests across 300+ REST endpoints using Project Reactor.",
+        "Achieved 99.9% system availability and 100% unit test coverage through comprehensive testing and performance optimization.",
+        "Implemented caching and API optimizations to improve response times and scalability.",
+        "Resolved production issues in real time to maintain customer operations and minimize downtime.",
+        "Engineered Spring Batch reconciliation processing millions of transactions daily.",
+        "Integrated SFTP workflows, external REST services, and multi-schema Oracle databases for automated financial corrections."
+      ]
+    },
+    {
+      "role": "Associate Engineer",
+      "company": [
+        {
+          "name": "Virtusa Consulting Services"
+        }
+      ],
+      "period": "November 2021 - August 2024",
+      "location": "Onsite - Chennai, Tamil Nadu, India",
+      "points": [
+        "Developed Java web applications for PNC Bank's BFS Amer project using Spring Boot, microservices, and ReactJS.",
+        "Engineered documented REST APIs and microservices for banking applications.",
+        "Modernized AZ Healthcare systems with Spring Boot upgrades, improving API performance and scalability by 40%.",
+        "Applied Git-based coding standards and optimized REST services, reducing defects by 40%."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "PayPal - Customer Data Access Service (CDAS)",
+      "businessProblem": "Customer support workflows needed reliable access to customer data across internal PayPal services while handling high request volumes.",
+      "solution": [
+        "Designed 30+ REST API endpoints using JSON-based service orchestration and data transformation.",
+        "Integrated 30+ internal PayPal services for customer support workflows.",
+        "Implemented caching and error handling for resilient, high-volume requests.",
+        "Developed unit tests and technical documentation for service configuration."
+      ],
+      "impact": [
+        "Supported workloads of 11M+ requests per day."
+      ],
+      "summary": "A microservices-based customer data access service that orchestrates internal services and exposes customer-support workflows through REST APIs.",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST APIs",
+        "Google BigQuery",
+        "Apache Kafka",
+        "JUnit"
+      ],
+      "link": null
+    },
+    {
+      "name": "PayPal Payments Reconciliation System",
+      "businessProblem": "Payment discrepancies across transaction systems required accurate, automated reconciliation and fewer manual corrections.",
+      "solution": [
+        "Developed Spring Batch pipelines to detect and correct payment discrepancies.",
+        "Implemented deduplication, missing-record reconstruction, and authorization reversal logic.",
+        "Integrated external REST services with Hystrix circuit-breaker patterns.",
+        "Built automated SFTP ingestion workflows and optimized Oracle operations with JPA and Hibernate."
+      ],
+      "impact": [
+        "Achieved 99% processing accuracy.",
+        "Reduced manual interventions by 85%."
+      ],
+      "summary": "An automated financial reconciliation system for detecting and correcting discrepancies across payment transaction datasets.",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Spring Batch",
+        "REST APIs",
+        "Microservices",
+        "Oracle Database",
+        "SFTP"
+      ],
+      "link": null
+    },
+    {
+      "name": "AZ Healthcare System Modernization",
+      "businessProblem": "Legacy healthcare services needed modernization to improve API performance, scalability, and maintainability.",
+      "solution": [
+        "Upgraded Spring Boot versions with a focus on system efficiency and security.",
+        "Developed and documented REST APIs using Swagger UI.",
+        "Applied Git-based coding standards during the migration."
+      ],
+      "impact": [
+        "Improved system performance by 40%.",
+        "Reduced defects by 40%."
+      ],
+      "summary": "Modernized healthcare services through Spring Boot upgrades, API improvements, and consistent coding standards.",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Git",
+        "REST APIs",
+        "MySQL",
+        "Swagger"
+      ],
+      "link": null
+    },
+    {
+      "name": "PNC Bank BFS Amer Application",
+      "businessProblem": "Banking workflows required scalable web applications and reliable service integrations.",
+      "solution": [
+        "Built Java web applications with Spring Boot and microservices.",
+        "Engineered REST APIs with Swagger documentation.",
+        "Developed frontend features using ReactJS, JavaScript, and Material-UI.",
+        "Implemented server-side programs with Servlets, JSP, and JDBC."
+      ],
+      "impact": [],
+      "summary": "A banking application developed with backend services, documented APIs, and responsive frontend features.",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "JavaScript",
+        "ReactJS",
+        "Material-UI",
+        "MySQL",
+        "REST APIs",
+        "Servlets",
+        "JSP",
+        "JDBC"
+      ],
+      "link": null
+    }
+  ],
+  "education": [
+    {
+      "degree": "Master of Computer Applications (MCA)",
+      "institution": "JNTU - Siddhartha Institute of Engineering & Technology",
+      "period": "August 2019 - August 2021",
+      "details": "Puttur, Andhra Pradesh, India"
+    },
+    {
+      "degree": "Bachelor of Science in Computer Science",
+      "institution": "SVU University",
+      "period": "June 2016 - April 2019",
+      "details": "Tirupati, Andhra Pradesh, India"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Oracle Certified Associate (OCA)",
+      "issuer": "Oracle",
+      "logo": "oracle",
+      "url": ""
+    },
+    {
+      "name": "Associate Cloud Engineer",
+      "issuer": "Google Cloud Platform (GCP)",
+      "logo": "googleCloud",
+      "url": ""
+    },
+    {
+      "name": "Career Essentials in Generative AI",
+      "issuer": "Microsoft & LinkedIn",
+      "logo": "microsoftLinkedIn",
+      "url": ""
+    },
+    {
+      "name": "Generative AI Fundamentals",
+      "issuer": "Google Cloud Skills Boost",
+      "logo": "googleCloud",
+      "url": ""
+    }
+  ],
+  "skills": {
+    "languages": [
+      "Java",
+      "SQL",
+      "JavaScript",
+      "C#",
+      "Python"
+    ],
+    "frameworks": [
+      "Spring Boot",
+      "Spring MVC",
+      "Hibernate",
+      "JPA",
+      "REST APIs",
+      "ASP.NET Core Web API",
+      "Project Reactor",
+      "Spring WebFlux",
+      "Spring Batch",
+      "JDBC"
+    ],
+    "frontend": [
+      "ReactJS",
+      "React Router",
+      "Material-UI",
+      "Context API",
+      "Axios",
+      "HTML5",
+      "CSS3"
+    ],
+    "databases": [
+      "MySQL",
+      "SQL Server",
+      "Oracle Database",
+      "Google BigQuery",
+      "Apache Cassandra"
+    ],
+    "devops": [
+      "Git",
+      "Maven",
+      "Jenkins",
+      "SonarQube",
+      "CI/CD",
+      "JIRA",
+      "Confluence",
+      "SFTP",
+      "Docker (Basics)",
+      "Kubernetes (Basics)",
+      "Harness (Basics)"
+    ],
+    "testing": [
+      "JUnit",
+      "Mockito",
+      "Postman",
+      "Swagger",
+      "Functional Testing",
+      "TDD"
+    ],
+    "cloud": [
+      "Google Cloud Platform",
+      "Cloud Computing",
+      "AWS EC2",
+      "AWS RDS",
+      "AWS S3",
+      "AWS ELB"
+    ],
+    "messaging": [
+      "Apache Kafka",
+      "JMS",
+      "Event-Driven Architecture"
+    ],
+    "concepts": [
+      "Microservices",
+      "Microservices Patterns",
+      "System Design",
+      "Database Design",
+      "Data Structures",
+      "Algorithms",
+      "OOP",
+      "MVC",
+      "Agile/Scrum",
+      "SDLC"
+    ]
+  },
+  "stats": [
+    {
+      "value": "11M+",
+      "label": "Daily requests handled"
+    },
+    {
+      "value": "300+",
+      "label": "REST endpoints supported"
+    },
+    {
+      "value": "99.9%",
+      "label": "System availability"
+    },
+    {
+      "value": "100%",
+      "label": "Unit test coverage"
+    },
+    {
+      "value": "85%",
+      "label": "Fewer manual interventions"
+    }
+  ],
+  "goals": [],
+  "hobbies": [
+    {
+      "icon": "🎥",
+      "title": "YouTube Creator",
+      "description": "Educational content on BSK CODING and comedy content on BSK FUNIVERSE."
+    },
+    {
+      "icon": "🪴",
+      "title": "Planting",
+      "description": "I enjoy planting and caring for plants."
+    },
+    {
+      "icon": "🎬",
+      "title": "Watching Movies",
+      "description": "I enjoy watching movies in my free time."
+    }
+  ]
+}
