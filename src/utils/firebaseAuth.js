@@ -11,6 +11,11 @@ import {
 } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 import { storeUserOnLogin } from "./userProfile";
+import {
+  AUTH_DB_AUTH_TYPE,
+  hasAuthDbEmail,
+  verifyAuthDbCredentials,
+} from "./authDb";
 
 export function getFirebaseMaintenanceMessage(error) {
   const details = `${error?.code || ""} ${error?.message || ""}`.toLowerCase();
@@ -69,6 +74,23 @@ export async function registerWithEmail(name, email, password) {
 }
 
 export async function loginWithEmail(email, password) {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (hasAuthDbEmail(normalizedEmail)) {
+    if (!verifyAuthDbCredentials(normalizedEmail, password)) {
+      const error = new Error("Invalid email or password.");
+      error.code = "auth/invalid-credential";
+      throw error;
+    }
+
+    if (auth.currentUser) await signOut(auth);
+    return {
+      uid: `authdb:${normalizedEmail}`,
+      displayName: normalizedEmail.split("@")[0],
+      email: normalizedEmail,
+      authType: AUTH_DB_AUTH_TYPE,
+    };
+  }
+
   try {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     await storeUserInFirestore(cred.user);

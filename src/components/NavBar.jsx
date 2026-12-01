@@ -1,6 +1,7 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, logout } from "../utils/auth";
+import { isAuthDbUser } from "../utils/authDb";
 import { isAdminEmail } from "../utils/admin";
 import bskimg from "../assets/bskimg.svg";
 import { FaMoon, FaSun } from "react-icons/fa";
@@ -9,6 +10,7 @@ const CURRENT_USER_KEY = "bsk_current_user";
 
 function NavBar({ onOpenChangePassword, onOpenFounder, theme, onToggleTheme }) {
   const [user, setUser] = useState(getCurrentUser());
+  const isLocalSession = isAuthDbUser(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [glowColor, setGlowColor] = useState("blue");
@@ -43,8 +45,13 @@ function NavBar({ onOpenChangePassword, onOpenFounder, theme, onToggleTheme }) {
             // Save to localStorage for RequireAuth check
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
           } else {
-            setUser(null);
-            localStorage.removeItem(CURRENT_USER_KEY);
+            const localUser = getCurrentUser();
+            if (isAuthDbUser(localUser)) {
+              setUser(localUser);
+            } else {
+              setUser(null);
+              localStorage.removeItem(CURRENT_USER_KEY);
+            }
           }
         });
       })
@@ -248,42 +255,46 @@ function NavBar({ onOpenChangePassword, onOpenFounder, theme, onToggleTheme }) {
 
                     <div className="profile-dropdown-divider" />
 
-                    <button
-                      className="profile-dropdown-item"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        navigate("/profile");
-                      }}
-                    >
-                      <span className="profile-item-icon">👤</span>
-                      <span>My Profile</span>
-                    </button>
+                    {!isLocalSession && (
+                      <>
+                        <button
+                          className="profile-dropdown-item"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            navigate("/profile");
+                          }}
+                        >
+                          <span className="profile-item-icon">👤</span>
+                          <span>My Profile</span>
+                        </button>
 
-                    <button
-                      className="profile-dropdown-item"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        navigate("/payment");
-                      }}
-                    >
-                      <span className="profile-item-icon">💳</span>
-                      <span>Payment</span>
-                    </button>
+                        <button
+                          className="profile-dropdown-item"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            navigate("/payment");
+                          }}
+                        >
+                          <span className="profile-item-icon">💳</span>
+                          <span>Payment</span>
+                        </button>
 
-                    <button
-                      className="profile-dropdown-item"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        if (onOpenChangePassword) {
-                          onOpenChangePassword();
-                        }
-                      }}
-                    >
-                      <span className="profile-item-icon">🔒</span>
-                      <span>Change Password</span>
-                    </button>
+                        <button
+                          className="profile-dropdown-item"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            if (onOpenChangePassword) {
+                              onOpenChangePassword();
+                            }
+                          }}
+                        >
+                          <span className="profile-item-icon">🔒</span>
+                          <span>Change Password</span>
+                        </button>
+                      </>
+                    )}
 
-                    {isAdminEmail(user.email) && (
+                    {!isLocalSession && isAdminEmail(user.email) && (
                       <>
                         <div className="profile-dropdown-divider" />
                         <button

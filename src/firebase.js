@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getDatabase } from "firebase/database";
+import { isAuthDbUser } from "./utils/authDb";
 
 // Firebase Configuration
 const firebaseConfig = {
@@ -84,7 +85,11 @@ if (typeof window !== "undefined") {
       };
 
       localStorage.setItem("bsk_current_user", JSON.stringify(currentUser));
-    } else {
+    } else if (
+      !isAuthDbUser(
+        JSON.parse(localStorage.getItem("bsk_current_user") || "null"),
+      )
+    ) {
       localStorage.removeItem("bsk_current_user");
     }
   });

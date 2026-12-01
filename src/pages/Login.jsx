@@ -30,8 +30,10 @@ function Login() {
           id: user.uid,
           name: user.displayName || user.email.split("@")[0],
           email: user.email,
+          ...(user.authType ? { authType: user.authType } : {}),
         }),
       );
+      if (user.authType) window.dispatchEvent(new Event("storage"));
       navigate(from, { replace: true });
     } catch (err) {
       const code = err?.code || "";

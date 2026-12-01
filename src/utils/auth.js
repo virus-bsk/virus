@@ -13,6 +13,7 @@ export async function logout() {
     // ignore firebase signout errors and continue clearing local session
   }
   localStorage.removeItem(CURRENT_KEY);
+  window.dispatchEvent(new Event("storage"));
 }
 
 export function getCurrentUser() {
