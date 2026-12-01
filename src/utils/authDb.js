@@ -1,26 +1,19 @@
 import authDb from "../data/authdb.json";
 
-// This client-side map is a convenience fallback, not secure authorization.
+// This client-side allowlist is temporary convenience access, not secure authorization.
 export const AUTH_DB_AUTH_TYPE = "authdb";
 
 function normalizeEmail(email) {
   return typeof email === "string" ? email.trim().toLowerCase() : "";
 }
 
-export function hasAuthDbEmail(email) {
-  return Object.prototype.hasOwnProperty.call(authDb, normalizeEmail(email));
-}
-
-export function verifyAuthDbCredentials(email, password) {
-  const normalizedEmail = normalizeEmail(email);
-  return (
-    hasAuthDbEmail(normalizedEmail) &&
-    authDb[normalizedEmail] === password
-  );
+export function isTemporaryPaidEmail(email) {
+  return authDb[normalizeEmail(email)] === true;
 }
 
 export function isAuthDbUser(user) {
   return (
-    user?.authType === AUTH_DB_AUTH_TYPE && hasAuthDbEmail(user.email)
+    user?.authType === AUTH_DB_AUTH_TYPE &&
+    isTemporaryPaidEmail(user.email)
   );
 }
