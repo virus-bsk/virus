@@ -14,8 +14,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
 
     steps:
       - name: Checkout
@@ -51,8 +49,8 @@ jobs:
           CASHFREE_MODE: ${{ secrets.VITE_CASHFREE_MODE }}
           CASHFREE_API_BASE: ${{ secrets.VITE_CASHFREE_API_BASE }}
           CASHFREE_PROXY_TOKEN: ${{ secrets.VITE_CASHFREE_PROXY_TOKEN }}
-          CASHFREE_API_VERSION: ${{ vars.VITE_CASHFREE_API_VERSION }}
-          CASHFREE_SDK_URL: ${{ vars.VITE_CASHFREE_SDK_URL }}
+          CASHFREE_API_VERSION: ${{ vars.VITE_CASHFREE_API_VERSION || '2023-08-01' }}
+          CASHFREE_SDK_URL: ${{ vars.VITE_CASHFREE_SDK_URL || 'https://sdk.cashfree.com/js/v3/cashfree.js' }}
           CLINE_BASE_URL: ${{ secrets.VITE_CLINEC_BASE_URL }}
           CLINE_MODEL: ${{ vars.VITE_CLINEC_MODEL }}
           CLINE_MODELS: ${{ vars.VITE_CLINEC_MODELS }}
