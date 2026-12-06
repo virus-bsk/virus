@@ -14,7 +14,7 @@
 //   CLINE_API_KEY   required  your Cline API key (set via `npx wrangler secret put CLINE_API_KEY`)
 //
 // Vars:
-//   CLINE_BASE_URL  optional  default: https://api.cline.bot/api/v1
+//   CLINE_BASE_URL  required upstream API base URL
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -53,7 +53,10 @@ export default {
       return jsonError("Cline proxy secret not configured.", 500);
     }
 
-    const base = env.CLINE_BASE_URL || "https://api.cline.bot/api/v1";
+    const base = env.CLINE_BASE_URL;
+    if (!base) {
+      return jsonError("Cline upstream URL is not configured.", 500);
+    }
 
     // Only allow /chat/completions and /models
     const pathname = url.pathname;

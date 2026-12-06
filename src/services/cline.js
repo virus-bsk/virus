@@ -11,17 +11,12 @@
  *   }
  */
 
-const DEFAULT_BASE_URL = "https://api.cline.bot/api/v1";
-const DEFAULT_MODELS = ["nvidia/nemotron-3.5-super-vl:free"];
+import { config } from "../config";
+
 const FAILOVER_STATUS_CODES = new Set([401, 402, 403, 408, 429, 500, 502, 503, 504]);
 
-export const DEFAULT_CLINEC_BASE_URL =
-  import.meta.env.VITE_CLINEC_BASE_URL || DEFAULT_BASE_URL;
-export const DEFAULT_CLINEC_API_KEY = import.meta.env.VITE_CLINEC_API_KEY;
-export const DEFAULT_CLINEC_MODELS =
-  (import.meta.env.VITE_CLINEC_MODELS
-    ? import.meta.env.VITE_CLINEC_MODELS.split(",").map((m) => m.trim()).filter(Boolean)
-    : DEFAULT_MODELS) ?? DEFAULT_MODELS;
+export const DEFAULT_CLINEC_BASE_URL = config.cline.baseUrl;
+export const DEFAULT_CLINEC_MODELS = config.cline.models;
 
 export const isClineConfigured = () => Boolean(DEFAULT_CLINEC_BASE_URL);
 
@@ -30,7 +25,7 @@ export const isClineConfigured = () => Boolean(DEFAULT_CLINEC_BASE_URL);
  * 1. `model` option — a single pinned model
  * 2. `models` option — an explicit list
  * 3. Admin-configured models from Firestore (clineModels/global)
- * 4. VITE_CLINEC_MODELS env / built-in default
+ * 4. VITE_CLINEC_MODELS environment configuration
  */
 async function resolveModels({ model, models } = {}) {
   if (model) return [model];
@@ -47,27 +42,22 @@ async function resolveModels({ model, models } = {}) {
   return DEFAULT_CLINEC_MODELS;
 }
 
-function buildHeaders(apiKey, baseUrl) {
-  const isLocalProxy = baseUrl.includes("localhost");
-  const headers = {
+function buildHeaders() {
+  return {
     "Content-Type": "application/json",
     "HTTP-Referer": typeof window !== "undefined" ? window.location.origin : "",
     "X-Title": "bskcoding",
   };
-  if (apiKey && !isLocalProxy) {
-    headers["Authorization"] = `Bearer ${apiKey}`;
-  }
-  return headers;
 }
 
-async function tryModel({ baseUrl, apiKey, model, messages, stream, systemMessage, tools }) {
+async function tryModel({ baseUrl, model, messages, stream, systemMessage, tools }) {
   const msg = [];
   if (systemMessage) msg.push({ role: "system", content: systemMessage });
   msg.push(...messages);
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
-    headers: buildHeaders(apiKey, baseUrl),
+    headers: buildHeaders(),
     body: JSON.stringify({
       model,
       messages: msg,
@@ -87,14 +77,14 @@ async function tryModel({ baseUrl, apiKey, model, messages, stream, systemMessag
   return { ok: true, content };
 }
 
-async function tryModelStream({ baseUrl, apiKey, model, messages, systemMessage, tools, onChunk }) {
+async function tryModelStream({ baseUrl, model, messages, systemMessage, tools, onChunk }) {
   const msg = [];
   if (systemMessage) msg.push({ role: "system", content: systemMessage });
   msg.push(...messages);
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
-    headers: buildHeaders(apiKey, baseUrl),
+    headers: buildHeaders(),
     body: JSON.stringify({
       model,
       messages: msg,
@@ -149,11 +139,11 @@ async function tryModelStream({ baseUrl, apiKey, model, messages, systemMessage,
 
 /**
  * Send a message to the Cline chatbot and get a text response.
- * Works both directly (with API key) or via Cloudflare Worker proxy (key in worker).
+ * Calls the configured proxy, which keeps the API key server-side.
  *
  * @param {string} message - User's message
  * @param {object} options
- * @param {string} options.model - Model ID (default: VITE_CLINEC_MODEL)
+ * @param {string} options.model - Optional model ID
  * @param {boolean} options.stream - Enable streaming (default: false)
  * @param {string} options.systemMessage - Optional system prompt
  * @param {Array} options.tools - Optional OpenAI-compatible tool definitions
@@ -168,7 +158,6 @@ export const clineChat = async (
     systemMessage,
     tools = [],
     baseUrl = DEFAULT_CLINEC_BASE_URL,
-    apiKey = DEFAULT_CLINEC_API_KEY,
   } = {},
 ) => {
   if (!baseUrl) {
@@ -190,7 +179,6 @@ export const clineChat = async (
       const result = stream
         ? await tryModelStream({
             baseUrl,
-            apiKey,
             model: modelId,
             messages: userMessages,
             systemMessage,
@@ -199,7 +187,6 @@ export const clineChat = async (
           })
         : await tryModel({
             baseUrl,
-            apiKey,
             model: modelId,
             messages: userMessages,
             stream: false,
@@ -263,7 +250,6 @@ export const clineChatStream = async (
     systemMessage,
     tools = [],
     baseUrl = DEFAULT_CLINEC_BASE_URL,
-    apiKey = DEFAULT_CLINEC_API_KEY,
   } = {},
 ) => {
   if (!baseUrl) {
@@ -284,7 +270,6 @@ export const clineChatStream = async (
     try {
       const result = await tryModelStream({
         baseUrl,
-        apiKey,
         model: modelId,
         messages: userMessages,
         systemMessage,

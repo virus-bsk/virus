@@ -10,6 +10,7 @@ import {
   updateDocument,
 } from "./firestore";
 import { clineChat } from "../services/cline";
+import { config } from "../config";
 
 export const JOBS_COLLECTION = "jobs";
 
@@ -191,37 +192,45 @@ export async function fetchJobsWithAI() {
 // workflow on demand via GitHub's REST API (workflow_dispatch), e.g. from
 // the admin console's "Run Daily Fetch Cron Now" button.
 //
-// Requires VITE_GITHUB_DISPATCH_TOKEN: a fine-grained personal access token
-// scoped to THIS repository only, with Account permissions -> Actions:
-// Read and write. Optional VITE_GITHUB_REPO overrides the target
-// (default virus-bsk/virus).
+// Requires VITE_GITHUB_DISPATCH_TOKEN and VITE_GITHUB_REPO to be configured.
 // Returns { ok, error? }.
 // ---------------------------------------------------------------------------
-export const GITHUB_REPO = import.meta.env.VITE_GITHUB_REPO || "virus-bsk/virus";
-export const GITHUB_FETCH_WORKFLOW_URL = `https://github.com/${GITHUB_REPO}/actions/workflows/fetch-jobs.yml`;
+export const GITHUB_REPO = config.github.repository;
+const GITHUB_WORKFLOW_FILE = config.github.fetchWorkflowFile;
+export const GITHUB_FETCH_WORKFLOW_URL =
+  GITHUB_REPO && config.github.webBaseUrl && GITHUB_WORKFLOW_FILE
+    ? `${config.github.webBaseUrl}/${GITHUB_REPO}/actions/workflows/${GITHUB_WORKFLOW_FILE}`
+  : "";
 
 export async function runDailyJobsCron() {
-  const token = import.meta.env.VITE_GITHUB_DISPATCH_TOKEN;
-  if (!token) {
+  const token = config.github.dispatchToken;
+  if (
+    !GITHUB_REPO ||
+    !token ||
+    !config.github.apiBaseUrl ||
+    !GITHUB_WORKFLOW_FILE ||
+    !config.github.ref ||
+    !config.github.apiVersion
+  ) {
     return {
       ok: false,
       error:
-        "Manual trigger is not configured: set VITE_GITHUB_DISPATCH_TOKEN (fine-grained PAT, Actions: Read and write) in .env / GitHub secrets. The daily 06:00 UTC cron still runs on schedule.",
+        "Manual trigger is not fully configured. Set the GitHub repository, workflow, API settings, and dispatch token; the daily scheduled run is unaffected.",
     };
   }
 
   try {
     const res = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/fetch-jobs.yml/dispatches`,
+      `${config.github.apiBaseUrl}/repos/${GITHUB_REPO}/actions/workflows/${GITHUB_WORKFLOW_FILE}/dispatches`,
       {
         method: "POST",
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${token}`,
-          "X-GitHub-Api-Version": "2022-11-28",
+          "X-GitHub-Api-Version": config.github.apiVersion,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ref: "main" }),
+        body: JSON.stringify({ ref: config.github.ref }),
       },
     );
 

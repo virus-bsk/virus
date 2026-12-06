@@ -1,9 +1,9 @@
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
+import { config } from "../config";
 
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+const { serviceId: SERVICE_ID, templateId: TEMPLATE_ID, publicKey: PUBLIC_KEY } =
+  config.emailjs;
 
 function EmailContactModal({ isOpen, onClose }) {
   const [name, setName] = useState("");

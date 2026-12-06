@@ -31,14 +31,36 @@ jobs:
       - name: Create .env file
         env:
           GEMINI_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
+          GEMINI_ADMIN_JOBS_MODELS: ${{ vars.VITE_ADMIN_JOBS_GEMINI_MODELS }}
+          GEMINI_RESUME_MODELS: ${{ vars.VITE_RESUME_BUILDER_GEMINI_MODELS }}
+          BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
+          FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_DATABASE_URL: ${{ secrets.VITE_FIREBASE_DATABASE_URL }}
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          FIREBASE_MEASUREMENT_ID: ${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+          RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ secrets.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
           EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
           EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
           EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
           CASHFREE_MODE: ${{ secrets.VITE_CASHFREE_MODE }}
           CASHFREE_API_BASE: ${{ secrets.VITE_CASHFREE_API_BASE }}
           CASHFREE_PROXY_TOKEN: ${{ secrets.VITE_CASHFREE_PROXY_TOKEN }}
+          CASHFREE_API_VERSION: ${{ vars.VITE_CASHFREE_API_VERSION }}
+          CASHFREE_SDK_URL: ${{ vars.VITE_CASHFREE_SDK_URL }}
           CLINE_BASE_URL: ${{ secrets.VITE_CLINEC_BASE_URL }}
+          CLINE_MODEL: ${{ vars.VITE_CLINEC_MODEL }}
+          CLINE_MODELS: ${{ vars.VITE_CLINEC_MODELS }}
           GITHUB_DISPATCH_TOKEN: ${{ secrets.VITE_GITHUB_DISPATCH_TOKEN }}
+          GITHUB_REPO: ${{ vars.VITE_GITHUB_REPO }}
+          GITHUB_API_BASE_URL: ${{ vars.VITE_GITHUB_API_BASE_URL }}
+          GITHUB_WEB_BASE_URL: ${{ vars.VITE_GITHUB_WEB_BASE_URL }}
+          GITHUB_WORKFLOW_FILE: ${{ vars.VITE_GITHUB_FETCH_WORKFLOW_FILE }}
+          GITHUB_REF: ${{ vars.VITE_GITHUB_REF }}
+          GITHUB_API_VERSION: ${{ vars.VITE_GITHUB_API_VERSION }}
         run: |
           if [ -z "$GEMINI_KEY" ]; then
             echo "❌ VITE_GEMINI_API_KEY secret is not set"
@@ -47,6 +69,24 @@ jobs:
           echo "✅ Gemini secret is available"
 
           echo "VITE_GEMINI_API_KEY=$GEMINI_KEY" > .env
+          echo "VITE_ADMIN_JOBS_GEMINI_MODELS=$GEMINI_ADMIN_JOBS_MODELS" >> .env
+          echo "VITE_RESUME_BUILDER_GEMINI_MODELS=$GEMINI_RESUME_MODELS" >> .env
+          echo "VITE_BASE_PATH=$BASE_PATH" >> .env
+
+          if [ -z "$FIREBASE_API_KEY" ] || [ -z "$FIREBASE_AUTH_DOMAIN" ] || [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_APP_ID" ]; then
+            echo "❌ Required Firebase secrets are not fully set"
+            exit 1
+          fi
+          echo "✅ Firebase configuration secrets are available"
+          echo "VITE_FIREBASE_API_KEY=$FIREBASE_API_KEY" >> .env
+          echo "VITE_FIREBASE_AUTH_DOMAIN=$FIREBASE_AUTH_DOMAIN" >> .env
+          echo "VITE_FIREBASE_DATABASE_URL=$FIREBASE_DATABASE_URL" >> .env
+          echo "VITE_FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID" >> .env
+          echo "VITE_FIREBASE_STORAGE_BUCKET=$FIREBASE_STORAGE_BUCKET" >> .env
+          echo "VITE_FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_MESSAGING_SENDER_ID" >> .env
+          echo "VITE_FIREBASE_APP_ID=$FIREBASE_APP_ID" >> .env
+          echo "VITE_FIREBASE_MEASUREMENT_ID=$FIREBASE_MEASUREMENT_ID" >> .env
+          echo "VITE_RECAPTCHA_ENTERPRISE_SITE_KEY=$RECAPTCHA_ENTERPRISE_SITE_KEY" >> .env
 
           if [ -z "$EMAILJS_SERVICE_ID" ] || [ -z "$EMAILJS_TEMPLATE_ID" ] || [ -z "$EMAILJS_PUBLIC_KEY" ]; then
             echo "⚠️ EmailJS secrets are not fully set — contact form will be disabled"
@@ -62,9 +102,21 @@ jobs:
 
           # Cashfree keys are NEVER written here — they live only as Worker
           # secrets (server/cashfree/README.md) and would ship in the bundle.
-          echo "VITE_CASHFREE_MODE=${CASHFREE_MODE:-production}" >> .env
+          if [ -n "$CASHFREE_API_BASE" ]; then
+            if [ "$CASHFREE_MODE" != "production" ] && [ "$CASHFREE_MODE" != "sandbox" ]; then
+              echo "❌ VITE_CASHFREE_MODE must be configured as production or sandbox"
+              exit 1
+            fi
+            if [ -z "$CASHFREE_API_VERSION" ] || [ -z "$CASHFREE_SDK_URL" ]; then
+              echo "❌ Cashfree API version and SDK URL must be configured when payments are enabled"
+              exit 1
+            fi
+          fi
+          echo "VITE_CASHFREE_MODE=$CASHFREE_MODE" >> .env
           echo "VITE_CASHFREE_API_BASE=$CASHFREE_API_BASE" >> .env
           echo "VITE_CASHFREE_PROXY_TOKEN=$CASHFREE_PROXY_TOKEN" >> .env
+          echo "VITE_CASHFREE_API_VERSION=$CASHFREE_API_VERSION" >> .env
+          echo "VITE_CASHFREE_SDK_URL=$CASHFREE_SDK_URL" >> .env
 
           if [ -z "$CASHFREE_API_BASE" ]; then
             echo "⚠️ Cashfree proxy URL is unset — Pay button will be disabled"
@@ -78,6 +130,8 @@ jobs:
           # worker is deployed and its URL is set here. The API key stays in
           # the worker secret, never in the bundle.
           echo "VITE_CLINEC_BASE_URL=$CLINE_BASE_URL" >> .env
+          echo "VITE_CLINEC_MODEL=$CLINE_MODEL" >> .env
+          echo "VITE_CLINEC_MODELS=$CLINE_MODELS" >> .env
           if [ -z "$CLINE_BASE_URL" ]; then
             echo "⚠️ VITE_CLINEC_BASE_URL is unset — AI features on the live site will fail (CORS). Deploy server/cline and add the secret."
           else
@@ -88,6 +142,12 @@ jobs:
           # Optional — if unset the button reports "not configured", but the
           # automatic daily 06:00 UTC cron (fetch-jobs.yml) is untouched.
           echo "VITE_GITHUB_DISPATCH_TOKEN=$GITHUB_DISPATCH_TOKEN" >> .env
+          echo "VITE_GITHUB_REPO=$GITHUB_REPO" >> .env
+          echo "VITE_GITHUB_API_BASE_URL=$GITHUB_API_BASE_URL" >> .env
+          echo "VITE_GITHUB_WEB_BASE_URL=$GITHUB_WEB_BASE_URL" >> .env
+          echo "VITE_GITHUB_FETCH_WORKFLOW_FILE=$GITHUB_WORKFLOW_FILE" >> .env
+          echo "VITE_GITHUB_REF=$GITHUB_REF" >> .env
+          echo "VITE_GITHUB_API_VERSION=$GITHUB_API_VERSION" >> .env
           if [ -z "$GITHUB_DISPATCH_TOKEN" ]; then
             echo "⚠️ VITE_GITHUB_DISPATCH_TOKEN is unset — manual cron button disabled"
           else

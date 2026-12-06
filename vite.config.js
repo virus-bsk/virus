@@ -5,10 +5,11 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   // eslint-disable-next-line no-undef
   const env = loadEnv(mode, process.cwd(), "");
-  const basePath = env.VITE_BASE_PATH || "/";
+  const basePath = env.VITE_BASE_PATH;
 
-  // Cline API key for local dev proxy (never commit this)
-  const clineApiKey = env.VITE_CLINEC_API_KEY;
+  const clineApiKey = env.CLINE_API_KEY;
+  const clineApiBaseUrl = env.CLINE_BASE_URL;
+  const clineProxyPath = env.VITE_CLINEC_PROXY_PATH;
 
   return {
     base: basePath,
@@ -20,24 +21,30 @@ export default defineConfig(({ mode }) => {
         usePolling: true,
         interval: 1000,
       },
-      // Proxy Cline API calls through localhost to avoid CORS blocking
-      proxy: {
-        "/api/cline": {
-          target: "https://api.cline.bot/api/v1",
-          changeOrigin: true,
-          secure: false,
-          rewrite: (path) => path.replace(/^\/api\/cline/, ""),
-          configure: (proxy) => {
-            proxy.on("proxyReq", (proxyReq) => {
-              if (clineApiKey) {
-                proxyReq.setHeader("Authorization", `Bearer ${clineApiKey}`);
-              }
-              proxyReq.setHeader("HTTP-Referer", "http://localhost:5173");
-              proxyReq.setHeader("X-Title", "bskcoding");
-            });
-          },
-        },
-      },
+      proxy:
+        clineProxyPath && clineApiBaseUrl
+          ? {
+              [clineProxyPath]: {
+                target: clineApiBaseUrl,
+                changeOrigin: true,
+                rewrite: (path) => path.slice(clineProxyPath.length),
+                configure: (proxy) => {
+                  proxy.on("proxyReq", (proxyReq) => {
+                    if (clineApiKey) {
+                      proxyReq.setHeader("Authorization", `Bearer ${clineApiKey}`);
+                    }
+                    if (env.VITE_CLINEC_DEV_REFERER) {
+                      proxyReq.setHeader(
+                        "HTTP-Referer",
+                        env.VITE_CLINEC_DEV_REFERER,
+                      );
+                    }
+                    proxyReq.setHeader("X-Title", "bskcoding");
+                  });
+                },
+              },
+            }
+          : {},
     },
 
     build: {

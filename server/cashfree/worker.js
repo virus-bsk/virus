@@ -34,12 +34,9 @@
 //   FIREBASE_CLIENT_EMAIL  optional service account e.g. "act@project.iam..."
 //   FIREBASE_PRIVATE_KEY optional  the PEM private key, newlines preserved
 // Vars (plain text variables):
-//   CASHFREE_MODE       optional  "production" (default) or "sandbox"
-
-const BASES = {
-  production: "https://api.cashfree.com/pg",
-  sandbox: "https://sandbox.cashfree.com/pg",
-};
+//   CASHFREE_MODE       required  "production" or "sandbox"
+//   CASHFREE_PRODUCTION_API_BASE and CASHFREE_SANDBOX_API_BASE
+//   CASHFREE_API_VERSION
 
 // ---------------------------------------------------------------------------
 // Firebase Admin (service account) access, so the webhook can flip isPaid
@@ -305,11 +302,10 @@ function docIdFromEmail(email) {
 }
 
 function cashfreeBase(env) {
-  return BASES[
-    String(env.CASHFREE_MODE || "production").toLowerCase() === "sandbox"
-      ? "sandbox"
-      : "production"
-  ];
+  const mode = String(env.CASHFREE_MODE || "").toLowerCase();
+  if (mode === "production") return env.CASHFREE_PRODUCTION_API_BASE || "";
+  if (mode === "sandbox") return env.CASHFREE_SANDBOX_API_BASE || "";
+  return "";
 }
 
 // Resolve the Firestore document for a settled order. Asks Cashfree for the
@@ -463,11 +459,12 @@ const PAYMENTS_ROUTE = new RegExp(`^/orders/(${ORDER_ID})/payments$`);
 const ORDER_ROUTE = new RegExp(`^/orders(/(${ORDER_ID}))?(/(status|payments))?$`);
 
 async function cashfreeFetch(base, path, method, body, env) {
+  if (!base || !env.CASHFREE_API_VERSION) return null;
   const init = {
     method,
     headers: {
       "Content-Type": "application/json",
-      "x-api-version": "2023-08-01",
+      "x-api-version": env.CASHFREE_API_VERSION,
       "x-client-id": env.CASHFREE_APP_ID,
       "x-client-secret": env.CASHFREE_APP_SECRET,
     },
@@ -571,11 +568,8 @@ export default {
       if (request.method !== "GET") {
         return jsonError("Method not allowed", 405);
       }
-      const mode =
-        String(env.CASHFREE_MODE || "production").toLowerCase() === "sandbox"
-          ? "sandbox"
-          : "production";
-      const base = BASES[mode];
+      const base = cashfreeBase(env);
+      if (!base) return jsonError("Cashfree mode or API base is not configured.", 500);
       if (statusMatch) return orderStatus(base, statusMatch[1], env);
       const upstream = await cashfreeFetch(
         base,
@@ -592,11 +586,8 @@ export default {
       return jsonError("Method not allowed", 405);
     }
 
-    const mode =
-      String(env.CASHFREE_MODE || "production").toLowerCase() === "sandbox"
-        ? "sandbox"
-        : "production";
-    const base = BASES[mode];
+    const base = cashfreeBase(env);
+    if (!base) return jsonError("Cashfree mode or API base is not configured.", 500);
 
     const body = request.method === "POST" ? await request.text() : null;
     const upstream = await cashfreeFetch(base, url.pathname, request.method, body, env);

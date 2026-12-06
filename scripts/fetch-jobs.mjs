@@ -13,7 +13,7 @@
 //
 // Environment:
 //   CLINE_API_KEY            - Cline API key (app.cline.bot)
-//   CLINE_BASE_URL           - optional, default https://api.cline.bot/api/v1
+//   CLINE_BASE_URL           - required upstream API URL
 //   CLINE_MODELS             - optional, comma-separated failover model list
 //   FIREBASE_SERVICE_ACCOUNT - Firestore service account JSON (single line)
 //   FIREBASE_PROJECT_ID      - optional (falls back to service account project)
@@ -21,26 +21,17 @@
 // Model failover: models are resolved in order
 //   1. Firestore clineModels/global doc (admin console "Cline Models" tab)
 //   2. CLINE_MODELS env
-//   3. built-in defaults
+//   3. no fallback — a model list must be configured
 // If one model fails (rate limit, 401/402/403, 5xx), the next one is tried.
 // ---------------------------------------------------------------------------
 
 import crypto from "node:crypto";
 
-const CLINE_BASE_URL = (
-  process.env.CLINE_BASE_URL || "https://api.cline.bot/api/v1"
-).replace(/\/+$/, "");
-const CLINE_API_KEY = process.env.CLINE_API_KEY || process.env.VITE_CLINEC_API_KEY;
+const CLINE_BASE_URL = (process.env.CLINE_BASE_URL || "").replace(/\/+$/, "");
+const CLINE_API_KEY = process.env.CLINE_API_KEY;
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "";
 
 const FAILOVER_STATUS_CODES = new Set([401, 402, 403, 408, 429, 500, 502, 503, 504]);
-
-const DEFAULT_MODELS = [
-  "nvidia/nemotron-3.5-super-vl:free",
-  "meta/muse-spark-open",
-  "xingchen-agi/xing4.0-29b-a4b:free",
-  "reflection/beam-1.0-501b-a23b",
-];
 
 // --- Google service account auth (RS256 JWT -> OAuth access token) ----------
 
@@ -235,6 +226,7 @@ Return ONLY a JSON array of 8-10 jobs. No other text. Make sure every apply link
 
 async function main() {
   if (!CLINE_API_KEY) throw new Error("CLINE_API_KEY env is required.");
+  if (!CLINE_BASE_URL) throw new Error("CLINE_BASE_URL env is required.");
   const sa = serviceAccount();
   const projectId = FIREBASE_PROJECT_ID || sa.project_id;
   if (!projectId) throw new Error("FIREBASE_PROJECT_ID or service account project_id required.");
@@ -243,7 +235,7 @@ async function main() {
   const token = await getAccessToken(sa);
 
   // 1. Resolve model list: Firestore admin config > CLINE_MODELS env > defaults.
-  let models = DEFAULT_MODELS;
+  let models = [];
   try {
     const cfg = await firestore(token, projectId, "GET", "clineModels/global");
     const configured = cfg?.fields?.models?.arrayValue?.values;
@@ -260,6 +252,9 @@ async function main() {
       .map((m) => m.trim())
       .filter(Boolean);
     if (envModels.length) models = envModels;
+  }
+  if (!models.length) {
+    throw new Error("Configure at least one model in Firestore or CLINE_MODELS.");
   }
 
   // 2. Existing apply links (for dedupe).

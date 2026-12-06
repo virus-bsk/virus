@@ -4,6 +4,7 @@ import {
   clineChat,
   clineChatStream,
 } from "../services/cline";
+import { config } from "../config";
 
 export default function ClineChatTest() {
   const [input, setInput] = useState("");
@@ -24,7 +25,7 @@ export default function ClineChatTest() {
     try {
       // Non-streaming call
       const { content, model } = await clineChat(input, {
-        model: import.meta.env.VITE_CLINEC_MODEL,
+        model: config.cline.model || undefined,
         stream: false,
         systemMessage: "You are a helpful assistant for bskcoding.com.",
       });
@@ -56,7 +57,7 @@ export default function ClineChatTest() {
           }
         },
         {
-          model: import.meta.env.VITE_CLINEC_MODEL,
+          model: config.cline.model || undefined,
           systemMessage: "You are a helpful assistant for bskcoding.com.",
         },
       );
@@ -72,8 +73,8 @@ export default function ClineChatTest() {
       <div style={{ padding: "20px", border: "2px solid #ef4444", background: "#fef2f2" }}>
         <h3>⚠️ Cline API not configured</h3>
         <p>
-          Add your Cline API key to <code>.env</code>:<br />
-          <code>VITE_CLINEC_API_KEY=sk_your_key_here</code><br />
+          Configure <code>VITE_CLINEC_BASE_URL</code> and the server-side{" "}
+          <code>CLINE_API_KEY</code> in your local environment.
           Then restart the dev server.
         </p>
         <p>
@@ -97,7 +98,7 @@ export default function ClineChatTest() {
     >
       <h2>Cline API Chat Test</h2>
       <p>
-        Model: <code>{import.meta.env.VITE_CLINEC_MODEL}</code>
+        Model: <code>{responseModel || config.cline.model || "Configured model list"}</code>
       </p>
 
       <form onSubmit={handleSend} style={{ marginBottom: "16px", display: "flex", gap: "8px" }}>

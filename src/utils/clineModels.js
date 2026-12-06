@@ -5,22 +5,17 @@ import {
   setDocument,
   serverTimestamp,
 } from "./firestore";
+import { config } from "../config";
 
 export const CLINE_MODELS_PATH = "clineModels/global";
 
-// Default fallback models if Firebase config is missing.
-export const DEFAULT_CLINE_MODELS = [
-  "nvidia/nemotron-3.5-super-vl:free",
-  "meta/muse-spark-open",
-  "xingchen-agi/xing4.0-29b-a4b:free",
-  "reflection/beam-1.0-501b-a23b",
-];
+export const DEFAULT_CLINE_MODELS = config.cline.models;
 
 // Reads the cline models config doc from Firestore.
 export async function getClineModels() {
   const res = await getDocument(CLINE_MODELS_PATH);
   if (!res.ok || !res.exists) return DEFAULT_CLINE_MODELS;
-  return res.value?.models ?? DEFAULT_CLINE_MODELS;
+  return res.value?.models?.length ? res.value.models : DEFAULT_CLINE_MODELS;
 }
 
 // Writes (merges) the models list to Firestore.

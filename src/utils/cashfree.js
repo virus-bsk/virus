@@ -9,18 +9,25 @@
 //
 // Direct browser mode was removed deliberately: it cannot work against
 // Cashfree's CORS policy, and it published the secret key to every visitor.
-// import.meta.env only exists under Vite; the optional chaining keeps this
-// module importable in plain Node (tests import newOrderId/orderBelongsToAccount).
-const MODE = (import.meta.env?.VITE_CASHFREE_MODE || "sandbox").toLowerCase();
-const PROXY_BASE = (import.meta.env?.VITE_CASHFREE_API_BASE || "")
-  .trim()
-  .replace(/\/+$/, "");
-const PROXY_TOKEN = (import.meta.env?.VITE_CASHFREE_PROXY_TOKEN || "").trim();
+// The config module leaves browser settings empty in plain Node so the pure
+// order-id helpers can be imported in tests.
+import { config } from "../config";
+
+const MODE = (config.cashfree.mode || "").toLowerCase();
+const PROXY_BASE = (config.cashfree.apiBase || "").trim().replace(/\/+$/, "");
+const PROXY_TOKEN = (config.cashfree.proxyToken || "").trim();
+const API_VERSION = config.cashfree.apiVersion;
+const SDK_URL = config.cashfree.sdkUrl;
 
 export const cashfreeMode = MODE;
 // Payments require the proxy. Without it we disable the Pay button up front
 // rather than failing at click time with an opaque network error.
-export const cashfreeConfigured = Boolean(PROXY_BASE);
+export const cashfreeConfigured = Boolean(
+  PROXY_BASE &&
+    API_VERSION &&
+    SDK_URL &&
+    (MODE === "production" || MODE === "sandbox"),
+);
 
 function baseUrl() {
   if (!PROXY_BASE) {
@@ -34,7 +41,7 @@ function baseUrl() {
 function headers() {
   const h = {
     "Content-Type": "application/json",
-    "x-api-version": "2023-08-01",
+    "x-api-version": API_VERSION,
   };
   if (PROXY_TOKEN) h.Authorization = `Bearer ${PROXY_TOKEN}`;
   return h;
@@ -158,7 +165,11 @@ export function loadCashfreeSdk() {
   if (!sdkPromise) {
     sdkPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+      if (!SDK_URL) {
+        reject(new Error("Cashfree SDK URL is not configured."));
+        return;
+      }
+      script.src = SDK_URL;
       script.async = true;
       script.onload = () => {
         if (window.Cashfree) resolve(window.Cashfree);
@@ -175,6 +186,9 @@ export function loadCashfreeSdk() {
 // for static sites. Popup alternative: cashfree.checkout({ paymentSessionId, redirectTarget: "_modal" }).
 export async function openCashfreeCheckout({ paymentSessionId, redirectTarget = "_self" }) {
   const Cashfree = await loadCashfreeSdk();
-  const cashfree = Cashfree({ mode: MODE === "production" ? "production" : "sandbox" });
+  if (MODE !== "production" && MODE !== "sandbox") {
+    throw new Error("Cashfree mode must be configured as production or sandbox.");
+  }
+  const cashfree = Cashfree({ mode: MODE });
   await cashfree.checkout({ paymentSessionId, redirectTarget });
 }

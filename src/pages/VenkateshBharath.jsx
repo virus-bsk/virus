@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { config } from "../config";
 import {
   FaArrowDown,
   FaArrowRight,
@@ -867,7 +868,7 @@ function answerFromProfile(question, profile) {
 }
 
 async function generatePortfolioAnswer(question, conversation, profile) {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  const apiKey = config.gemini.apiKey;
   if (!apiKey) {
     return answerFromProfile(question, profile);
   }

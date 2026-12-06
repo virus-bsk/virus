@@ -14,6 +14,7 @@ import {
   buildResumeDataExtractionPrompt,
 } from "../utils/fileParser";
 import { auth } from "../firebase";
+import { config } from "../config";
 import {
   getDocument,
   serverTimestamp,
@@ -52,15 +53,11 @@ const loadGoogleGenAI = async () => {
 // Initialize Gemini AI client for suggestions (lazy load)
 const initializeGeminiAI = async () => {
   const { GoogleGenAI } = await loadGoogleGenAI();
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  const apiKey = config.gemini.apiKey;
   return apiKey ? new GoogleGenAI({ apiKey }) : null;
 };
 
-const AI_MODELS = [
-  "gemini-3-flash-preview",
-  "gemini-3.5-flash",
-  "gemini-3.5-flash-lite",
-];
+const AI_MODELS = config.gemini.resumeBuilderModels;
 
 const STEPS = [
   { id: "upload", label: "Upload Resume", icon: "📤" },

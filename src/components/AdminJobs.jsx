@@ -17,6 +17,7 @@ import {
 } from "../utils/firestore";
 import { auth } from "../firebase";
 import { userDocId } from "../utils/userProfile";
+import { config } from "../config";
 import "../pages/Admin.css";
 
 const JOBS = "jobApps";
@@ -32,7 +33,7 @@ const loadGoogleGenAI = async () => {
   return module;
 };
 
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const apiKey = config.gemini.apiKey;
 const initializeAI = async () => {
   const { GoogleGenAI } = await loadGoogleGenAI();
   return apiKey ? new GoogleGenAI({ apiKey }) : null;
@@ -42,7 +43,7 @@ const initializeAI = async () => {
 // working against this API key (tested 2026-10-16): the retired 2.x GA models
 // return 404 and the 3.6+ models currently 503 for this key, so stick to
 // these. ResumeBuilder.jsx keeps its own separate chain — do not sync.
-const AI_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite"];
+const AI_MODELS = config.gemini.adminJobsModels;
 
 const STATUSES = [
   { id: "saved", label: "Saved" },

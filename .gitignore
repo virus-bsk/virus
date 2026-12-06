@@ -33,8 +33,12 @@ scripts/.tmp-*
 .env.*.local
 .env
 !.env.production
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
 
-# Local Cline API scratch test — contains a hardcoded API key, never commit.
+# Local Cline API scratch test — uses local environment credentials, never commit.
 test-cline.mjs
 
 # Interview kit source (raw markdown — generated data lives in src/data/companyInterviews/)

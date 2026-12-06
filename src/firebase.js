@@ -13,25 +13,40 @@ import {
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getDatabase } from "firebase/database";
+import { config } from "./config";
 
-// Firebase Configuration
+// Firebase Configuration (provided by local .env or GitHub Actions secrets)
 const firebaseConfig = {
-  apiKey: "AIzaSyCSAjzynHVkDeVySMRwZwc_6W3SJtuba4M",
-  authDomain: "bskcoding-vb.firebaseapp.com",
-  databaseURL: "https://bskcoding-vb-default-rtdb.firebaseio.com",
-  projectId: "bskcoding-vb",
-  storageBucket: "bskcoding-vb.firebasestorage.app",
-  messagingSenderId: "433970548419",
-  appId: "1:433970548419:web:b23633d69c733202ad1c76",
-  measurementId: "G-WG0PC34MSQ",
+  apiKey: config.firebase.apiKey,
+  authDomain: config.firebase.authDomain,
+  databaseURL: config.firebase.databaseURL,
+  projectId: config.firebase.projectId,
+  storageBucket: config.firebase.storageBucket,
+  messagingSenderId: config.firebase.messagingSenderId,
+  appId: config.firebase.appId,
+  measurementId: config.firebase.measurementId,
 };
+
+const missingFirebaseConfig = [
+  ["VITE_FIREBASE_API_KEY", firebaseConfig.apiKey],
+  ["VITE_FIREBASE_AUTH_DOMAIN", firebaseConfig.authDomain],
+  ["VITE_FIREBASE_PROJECT_ID", firebaseConfig.projectId],
+  ["VITE_FIREBASE_APP_ID", firebaseConfig.appId],
+].filter(([, value]) => !value);
+
+if (missingFirebaseConfig.length > 0 && typeof window !== "undefined") {
+  console.error(
+    `Firebase configuration is incomplete. Missing: ${missingFirebaseConfig
+      .map(([name]) => name)
+      .join(", ")}`,
+  );
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
 // App Check must be initialized before Firestore so requests include attestation.
-const recaptchaEnterpriseSiteKey = import.meta.env
-  .VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
+const recaptchaEnterpriseSiteKey = config.firebase.recaptchaEnterpriseSiteKey;
 if (typeof window !== "undefined") {
   if (recaptchaEnterpriseSiteKey) {
     initializeAppCheck(app, {
@@ -51,12 +66,17 @@ export const db = getFirestore(app);
 export const rtdb = getDatabase(app);
 
 // Local emulator support for Authentication
-const useAuthEmulator = import.meta.env.VITE_USE_AUTH_EMULATOR === "true";
-const authEmulatorHost =
-  import.meta.env.VITE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
-if (useAuthEmulator && typeof window !== "undefined") {
-  connectAuthEmulator(auth, `http://${authEmulatorHost}`);
-  console.log("Firebase Auth connected to emulator:", authEmulatorHost);
+if (config.firebase.useAuthEmulator && typeof window !== "undefined") {
+  if (!config.firebase.authEmulatorHost) {
+    throw new Error(
+      "VITE_AUTH_EMULATOR_HOST must be set when VITE_USE_AUTH_EMULATOR is true.",
+    );
+  }
+  connectAuthEmulator(auth, `http://${config.firebase.authEmulatorHost}`);
+  console.log(
+    "Firebase Auth connected to emulator:",
+    config.firebase.authEmulatorHost,
+  );
 }
 
 // Analytics (Browser only)
