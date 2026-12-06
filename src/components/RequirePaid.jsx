@@ -1,31 +1,17 @@
-import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { getCurrentUser } from "../utils/auth";
-import { isAuthDbUser } from "../utils/authDb";
 import useMembership from "../hooks/useMembership";
 import BrandLoader from "./BrandLoader";
 
 /**
- * Gate for paid content (the MAANG kit and the Resume Builder). Accounts in
- * the local auth database bypass the Firestore membership lookup.
+ * Gate for paid content (the MAANG kit and the Resume Builder).
  *
- * Firebase-authenticated accounts require isPaid === true in their live
- * users/{email-prefix} Firestore document. Firebase lookup errors fail closed.
+ * Like RequireAuth, but the signed-in account's Firestore document must also
+ * have isPaid === true. The flag is read live from users/{email-prefix} — it is
+ * never cached in code — so flipping it in Firebase takes effect immediately.
+ * Fails closed: while the document is still loading, or cannot be read (for
+ * example because the security rules are not published), the page is not shown.
  */
 export default function RequirePaid({ children }) {
-  const [currentUser, setCurrentUser] = useState(getCurrentUser);
-
-  useEffect(() => {
-    const refreshUser = () => setCurrentUser(getCurrentUser());
-    window.addEventListener("storage", refreshUser);
-    return () => window.removeEventListener("storage", refreshUser);
-  }, []);
-
-  if (isAuthDbUser(currentUser)) return children;
-  return <FirebasePaidGate>{children}</FirebasePaidGate>;
-}
-
-function FirebasePaidGate({ children }) {
   const location = useLocation();
   const { user, authReady, path, loading, error, doc, isPaid } =
     useMembership();

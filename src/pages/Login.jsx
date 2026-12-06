@@ -5,7 +5,6 @@ import {
   loginWithEmail,
   loginWithGoogle,
 } from "../utils/firebaseAuth";
-import { isTemporaryPaidEmail } from "../utils/authDb";
 import bskimg from "../assets/bskimg.svg";
 
 function Login() {
@@ -18,7 +17,6 @@ function Login() {
   // RequireAuth forwards the originally requested page via router state
   // so we can send the user back there after signing in.
   const from = location.state?.from?.pathname || "/";
-  const hasTemporaryPaidAccess = isTemporaryPaidEmail(email);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,10 +30,8 @@ function Login() {
           id: user.uid,
           name: user.displayName || user.email.split("@")[0],
           email: user.email,
-          ...(user.authType ? { authType: user.authType } : {}),
         }),
       );
-      if (user.authType) window.dispatchEvent(new Event("storage"));
       navigate(from, { replace: true });
     } catch (err) {
       const code = err?.code || "";
@@ -121,20 +117,14 @@ function Login() {
             />
           </div>
           <div className="input-group">
-            <label htmlFor="password">
-              Password{hasTemporaryPaidAccess ? " (optional for temporary access)" : ""}
-            </label>
+            <label htmlFor="password">Password</label>
             <input
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               type="password"
-              placeholder={
-                hasTemporaryPaidAccess
-                  ? "Not required for temporary paid access"
-                  : "Enter your password"
-              }
-              required={!hasTemporaryPaidAccess}
+              placeholder="Enter your password"
+              required
             />
           </div>
           <div className="auth-actions">

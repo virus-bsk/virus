@@ -19,8 +19,6 @@ import {
   serverTimestamp,
   setDocument,
 } from "../utils/firestore";
-import { getCurrentUser } from "../utils/auth";
-import { isAuthDbUser } from "../utils/authDb";
 import { userDocId } from "../utils/userProfile";
 import "./ResumeBuilder.css";
 
@@ -409,42 +407,6 @@ function ResumeBuilder({ onClose }) {
       // Any in-flight resume load was started for the previous auth state.
       resumeLoadGenerationRef.current += 1;
       if (!user?.email) {
-        const localUser = getCurrentUser();
-        if (isAuthDbUser(localUser)) {
-          const localResumePath = `bsk-local-resume:${localUser.email.toLowerCase()}`;
-          setResumeDocPath(localResumePath);
-          setResumeReady(true);
-          setResume(EMPTY_RESUME);
-          resumeBaselineRef.current = JSON.stringify(EMPTY_RESUME);
-          setStep(0);
-          setShowPreview(false);
-
-          try {
-            const savedResume = localStorage.getItem(localResumePath);
-            setHasSavedResume(Boolean(savedResume));
-            const updatedAt = savedResume
-              ? JSON.parse(savedResume).updatedAt
-              : null;
-            const savedDate = updatedAt ? new Date(updatedAt) : null;
-            setLastSavedAt(
-              savedDate && !Number.isNaN(savedDate.getTime())
-                ? savedDate
-                : null,
-            );
-            setResumeSyncMessage(
-              "Local resume storage enabled. Edit your resume, then press Save Resume.",
-            );
-          } catch (error) {
-            console.error("Could not read the local resume:", error);
-            setHasSavedResume(false);
-            setLastSavedAt(null);
-            setResumeSyncMessage(
-              `Could not read local resume: ${error.message || "Please try again."}`,
-            );
-          }
-          return;
-        }
-
         setResumeDocPath("");
         setResumeReady(false);
         setHasSavedResume(false);
@@ -535,30 +497,6 @@ function ResumeBuilder({ onClose }) {
 
     setResumeSaving(true);
     setResumeSyncMessage("Saving resume...");
-    if (resumeDocPath.startsWith("bsk-local-resume:")) {
-      try {
-        localStorage.setItem(
-          resumeDocPath,
-          JSON.stringify({ ...resume, updatedAt: new Date().toISOString() }),
-        );
-      } catch (error) {
-        console.error("Could not save the local resume:", error);
-        setResumeSaving(false);
-        setResumeSyncMessage(
-          `Could not save resume locally: ${error.message || "Please try again."}`,
-        );
-        return false;
-      }
-
-      setResumeSaving(false);
-      resumeBaselineRef.current = serializedResume;
-      setHasSavedResume(true);
-      setLastSavedAt(new Date());
-      setNowTick(Date.now());
-      setResumeSyncMessage("Resume saved on this device.");
-      return true;
-    }
-
     const result = await setDocument(resumeDocPath, {
       ...resume,
       updatedAt: serverTimestamp(),
@@ -594,20 +532,7 @@ function ResumeBuilder({ onClose }) {
     setSavedResumeLoading(true);
     setResumeSyncMessage("Loading saved resume...");
 
-    let result;
-    if (resumeDocPath.startsWith("bsk-local-resume:")) {
-      try {
-        const savedResume = localStorage.getItem(resumeDocPath);
-        result = savedResume
-          ? { ok: true, exists: true, value: JSON.parse(savedResume) }
-          : { ok: true, exists: false, value: null };
-      } catch (error) {
-        result = { ok: false, error };
-      }
-    } else {
-      result = await getDocument(resumeDocPath);
-    }
-
+    const result = await getDocument(resumeDocPath);
     if (generation !== resumeLoadGenerationRef.current) {
       setSavedResumeLoading(false);
       return { ok: false, exists: false };
@@ -632,13 +557,10 @@ function ResumeBuilder({ onClose }) {
     resumeBaselineRef.current = JSON.stringify(loadedResume);
     setResume(loadedResume);
     setHasSavedResume(true);
-    const updatedAt = result.value.updatedAt;
     setLastSavedAt(
-      updatedAt?.toDate?.()
-        ? updatedAt.toDate()
-        : updatedAt
-          ? new Date(updatedAt)
-          : new Date(),
+      result.value.updatedAt?.toDate?.()
+        ? result.value.updatedAt.toDate()
+        : new Date(),
     );
     setNowTick(Date.now());
     setResumeSyncMessage("Saved resume loaded — press Save Resume after editing.");
