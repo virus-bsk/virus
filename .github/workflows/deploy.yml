@@ -58,8 +58,7 @@ jobs:
           GITHUB_WORKFLOW_FILE: ${{ vars.VITE_GITHUB_FETCH_WORKFLOW_FILE }}
         run: |
           if [ -z "$SECURE_API_URL" ]; then
-            echo "❌ VITE_SECURE_API_URL is not set in repository variables or secrets"
-            exit 1
+            echo "⚠️ VITE_SECURE_API_URL is not set in repository variables or secrets; secure API features will be disabled"
           fi
 
           echo "VITE_SECURE_API_URL=$SECURE_API_URL" > .env
