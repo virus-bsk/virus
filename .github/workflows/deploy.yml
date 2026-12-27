@@ -32,7 +32,7 @@ jobs:
         env:
           GEMINI_ADMIN_JOBS_MODELS: ${{ vars.VITE_ADMIN_JOBS_GEMINI_MODELS }}
           GEMINI_RESUME_MODELS: ${{ vars.VITE_RESUME_BUILDER_GEMINI_MODELS }}
-          SECURE_API_URL: ${{ vars.VITE_SECURE_API_URL }}
+          SECURE_API_URL: ${{ vars.VITE_SECURE_API_URL || secrets.VITE_SECURE_API_URL }}
           BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
           FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
@@ -58,7 +58,7 @@ jobs:
           GITHUB_WORKFLOW_FILE: ${{ vars.VITE_GITHUB_FETCH_WORKFLOW_FILE }}
         run: |
           if [ -z "$SECURE_API_URL" ]; then
-            echo "❌ VITE_SECURE_API_URL variable is not set"
+            echo "❌ VITE_SECURE_API_URL is not set in repository variables or secrets"
             exit 1
           fi
 
