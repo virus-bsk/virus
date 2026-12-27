@@ -43,6 +43,9 @@ For automatic webhook activation, provide `CASHFREE_WEBHOOK_SECRET`,
 `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY`; the workflow reuses
 `VITE_FIREBASE_PROJECT_ID` as `FIREBASE_PROJECT_ID`. The workflow deploys on
 changes under `server/cashfree/` or can be run manually from GitHub Actions.
+If the three Firebase service-account values are not all configured, the
+workflow skips Firebase webhook activation and deploys without those secrets
+instead of failing the deployment.
 
 ## 3. Point the site at the worker
 

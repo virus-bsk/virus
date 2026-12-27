@@ -46,8 +46,7 @@ jobs:
 
           if [ -n "$FIREBASE_PROJECT_ID" ] || [ -n "$FIREBASE_CLIENT_EMAIL" ] || [ -n "$FIREBASE_PRIVATE_KEY" ]; then
             if [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_CLIENT_EMAIL" ] || [ -z "$FIREBASE_PRIVATE_KEY" ]; then
-              echo "Set all three Firebase service-account secrets or leave all three empty." >&2
-              exit 1
+              echo "Firebase webhook activation is incomplete; skipping Firebase service-account secrets." >&2
             fi
           fi
 
@@ -60,7 +59,7 @@ jobs:
           if [ -n "$CASHFREE_WEBHOOK_SECRET" ]; then
             printf '%s' "$CASHFREE_WEBHOOK_SECRET" | npx --yes wrangler@4.176.0 secret put CASHFREE_WEBHOOK_SECRET --config server/cashfree/wrangler.toml
           fi
-          if [ -n "$FIREBASE_PROJECT_ID" ]; then
+          if [ -n "$FIREBASE_PROJECT_ID" ] && [ -n "$FIREBASE_CLIENT_EMAIL" ] && [ -n "$FIREBASE_PRIVATE_KEY" ]; then
             printf '%s' "$FIREBASE_PROJECT_ID" | npx --yes wrangler@4.176.0 secret put FIREBASE_PROJECT_ID --config server/cashfree/wrangler.toml
             printf '%s' "$FIREBASE_CLIENT_EMAIL" | npx --yes wrangler@4.176.0 secret put FIREBASE_CLIENT_EMAIL --config server/cashfree/wrangler.toml
             printf '%s' "$FIREBASE_PRIVATE_KEY" | npx --yes wrangler@4.176.0 secret put FIREBASE_PRIVATE_KEY --config server/cashfree/wrangler.toml
