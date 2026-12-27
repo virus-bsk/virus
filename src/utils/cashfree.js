@@ -12,10 +12,10 @@
 // The config module leaves browser settings empty in plain Node so the pure
 // order-id helpers can be imported in tests.
 import { config } from "../config";
+import { auth } from "../firebase";
 
 const MODE = (config.cashfree.mode || "").toLowerCase();
 const PROXY_BASE = (config.cashfree.apiBase || "").trim().replace(/\/+$/, "");
-const PROXY_TOKEN = (config.cashfree.proxyToken || "").trim();
 const API_VERSION = config.cashfree.apiVersion;
 const SDK_URL = config.cashfree.sdkUrl;
 
@@ -38,13 +38,16 @@ function baseUrl() {
   return PROXY_BASE;
 }
 
-function headers() {
-  const h = {
+async function headers() {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Sign in to use Cashfree payments.");
+  }
+  return {
     "Content-Type": "application/json",
     "x-api-version": API_VERSION,
+    Authorization: `Bearer ${await user.getIdToken()}`,
   };
-  if (PROXY_TOKEN) h.Authorization = `Bearer ${PROXY_TOKEN}`;
-  return h;
 }
 
 // Cashfree's Create Order API only accepts alphanumeric order ids plus "_"
@@ -98,7 +101,7 @@ export async function createCashfreeOrder({
 }) {
   const res = await fetch(`${baseUrl()}/orders`, {
     method: "POST",
-    headers: headers(),
+    headers: await headers(),
     body: JSON.stringify({
       order_id: orderId,
       order_amount: Number(amount),
@@ -129,7 +132,7 @@ export async function createCashfreeOrder({
 export async function fetchCashfreeOrder(orderId) {
   const res = await fetch(`${baseUrl()}/orders/${encodeURIComponent(orderId)}`, {
     method: "GET",
-    headers: headers(),
+    headers: await headers(),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -145,7 +148,7 @@ export async function fetchCashfreeOrderStatus(orderId) {
   // payment_id, success }. `success` is true only once Cashfree reports PAID.
   const res = await fetch(`${baseUrl()}/orders/${encodeURIComponent(orderId)}/status`, {
     method: "GET",
-    headers: headers(),
+    headers: await headers(),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

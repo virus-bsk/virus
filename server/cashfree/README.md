@@ -3,7 +3,8 @@
 Cashfree's Orders API blocks browser calls (its CORS preflight does not allow
 the `x-client-id` / `x-client-secret` headers), so the site calls this worker
 instead. The worker adds your Cashfree credentials — the secret never ships in
-the browser bundle.
+the browser bundle. Payment routes require a verified Firebase sign-in; there
+is no shared bearer token in the frontend.
 
 ## 1. Deploy (Cloudflare dashboard — easiest)
 
@@ -20,23 +21,28 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-## 2. Configure secrets
+## 2. Configure GitHub Actions secrets
 
-Dashboard: **Settings → Variables and Secrets → Add**:
+The automated deployment in `.github/workflows/deploy-cashfree.yml` reads these
+repository secrets and uploads them to Cloudflare. It reuses the existing
+`VITE_FIREBASE_API_KEY` secret to verify Firebase ID tokens.
 
 | Name | Type | Value |
 |---|---|---|
-| `CASHFREE_APP_ID` | Secret | your Cashfree app id |
-| `CASHFREE_APP_SECRET` | Secret | your Cashfree secret key |
-| `CASHFREE_MODE` | Plain text | `production` (or `sandbox`) |
-| `PROXY_TOKEN` | Secret (optional) | any long random string — recommended |
+| `CLOUDFLARE_API_TOKEN` | Secret | Cloudflare token with Workers Scripts edit permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | Your Cloudflare account ID |
+| `CASHFREE_APP_ID` | Secret | Cashfree app ID |
+| `CASHFREE_APP_SECRET` | Secret | Cashfree secret key |
+| `VITE_FIREBASE_API_KEY` | Existing Secret | Firebase web API key used by the frontend |
+| `VITE_FIREBASE_PROJECT_ID` | Existing Secret | Firebase project ID; reused for optional webhook activation |
+| `CASHFREE_WEBHOOK_SECRET` | Optional Secret | Cashfree webhook signing secret |
+| `FIREBASE_CLIENT_EMAIL` | Optional Secret | Service-account `client_email` for webhook activation |
+| `FIREBASE_PRIVATE_KEY` | Optional Secret | Service-account `private_key` for webhook activation |
 
-CLI:
-```bash
-npx wrangler secret put CASHFREE_APP_ID
-npx wrangler secret put CASHFREE_APP_SECRET
-npx wrangler secret put PROXY_TOKEN        # optional
-```
+For automatic webhook activation, provide `CASHFREE_WEBHOOK_SECRET`,
+`FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY`; the workflow reuses
+`VITE_FIREBASE_PROJECT_ID` as `FIREBASE_PROJECT_ID`. The workflow deploys on
+changes under `server/cashfree/` or can be run manually from GitHub Actions.
 
 ## 3. Point the site at the worker
 
@@ -44,7 +50,6 @@ npx wrangler secret put PROXY_TOKEN        # optional
 
 ```
 VITE_CASHFREE_API_BASE=https://cashfree-proxy.<your-account>.workers.dev
-VITE_CASHFREE_PROXY_TOKEN=<same value as PROXY_TOKEN, if you set it>
 ```
 
 Restart `npm run dev` / push to `main` to redeploy.
@@ -117,8 +122,8 @@ date included), so the rules' email read-binding keeps working. If Cashfree
 cannot be reached at all, the worker answers 5xx so Cashfree retries — it
 never guesses.
 
-The endpoint sits **outside** the `PROXY_TOKEN` check — Cashfree cannot send
-your bearer token. Instead the route **fails closed**: unless
+The webhook route sits outside Firebase user authentication because Cashfree
+cannot send a user bearer token. Instead the route **fails closed**: unless
 `CASHFREE_WEBHOOK_SECRET` is set, deliveries are acknowledged-but-ignored
 (200, no activation), so anyone who finds the URL cannot POST a fake "payment
 succeeded". With the secret set, the HMAC-SHA256 signature over the raw body
@@ -139,8 +144,13 @@ delivery is ever missed, the page still verifies on load via
 
 ## Quick test
 
+The order endpoint requires a Firebase ID token for a signed-in user, and the
+order's customer email must match that user's email. Replace the placeholders
+with a valid ID token and that same account email:
+
 ```bash
 curl -X POST https://cashfree-proxy.<your-account>.workers.dev/orders \
   -H "Content-Type: application/json" \
-  -d '{"order_id":"test_1","order_amount":1,"order_currency":"INR","customer_details":{"customer_id":"t1","customer_phone":"9999999999"}}'
+  -H "Authorization: Bearer <FIREBASE_ID_TOKEN>" \
+  -d '{"order_id":"test_1","order_amount":1,"order_currency":"INR","customer_details":{"customer_id":"test","customer_email":"<SIGNED_IN_ACCOUNT_EMAIL>","customer_phone":"9999999999"}}'
 ```

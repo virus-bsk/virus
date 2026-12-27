@@ -24,11 +24,10 @@
 // Unreached-Cashfree answers 5xx so deliveries retry; the route refuses to
 // run at all unless CASHFREE_WEBHOOK_SECRET is set.
 //
-// Secrets (Settings > Variables > Secrets, or `npx wrangler secret put ...`):
+// Secrets (Settings > Variables > Secrets, or uploaded by deploy-cashfree.yml):
 //   CASHFREE_APP_ID      required  Cashfree app id
 //   CASHFREE_APP_SECRET  required  Cashfree secret key
-//   PROXY_TOKEN          optional  if set, clients must send
-//                                  `Authorization: Bearer <PROXY_TOKEN>`
+//   FIREBASE_WEB_API_KEY required  verifies signed-in Firebase users
 //   CASHFREE_WEBHOOK_SECRET optional HMAC secret for x-webhook-signature
 //   FIREBASE_PROJECT_ID  optional  e.g. "bskcoding-app" (needed for auto-write)
 //   FIREBASE_CLIENT_EMAIL  optional service account e.g. "act@project.iam..."
@@ -456,6 +455,7 @@ function json(payload, status = 200) {
 const ORDER_ID = "[A-Za-z0-9_.-]+";
 const STATUS_ROUTE = new RegExp(`^/orders/(${ORDER_ID})/status$`);
 const PAYMENTS_ROUTE = new RegExp(`^/orders/(${ORDER_ID})/payments$`);
+const ORDER_ONLY_ROUTE = new RegExp(`^/orders/(${ORDER_ID})$`);
 const ORDER_ROUTE = new RegExp(`^/orders(/(${ORDER_ID}))?(/(status|payments))?$`);
 
 async function cashfreeFetch(base, path, method, body, env) {
@@ -476,7 +476,7 @@ async function cashfreeFetch(base, path, method, body, env) {
 // GET /orders/{id}/status — a small, stable shape for the browser so the client
 // never has to parse Cashfree's nested payments array. success === true only
 // when the order is PAID, and payment_id is then Cashfree's payment id.
-async function orderStatus(base, orderId, env) {
+async function orderStatus(base, orderId, env, userEmail) {
   const upstream = await cashfreeFetch(base, `/orders/${orderId}`, "GET", null, env);
   if (!upstream) return jsonError("Could not reach Cashfree.", 502);
   if (!upstream.ok) {
@@ -489,6 +489,9 @@ async function orderStatus(base, orderId, env) {
     );
   }
   const data = await upstream.json().catch(() => ({}));
+  if (!orderBelongsToUser(data, userEmail)) {
+    return jsonError("Order not found.", 404);
+  }
   // Cashfree reports errors as a 200 with a "code" body. Do not mask those as
   // success:false — an unknown order and an unpaid order must be
   // distinguishable, or a client can never tell a real failure from a pending
@@ -535,12 +538,59 @@ async function orderStatus(base, orderId, env) {
   );
 }
 
+function orderBelongsToUser(order, email) {
+  const orderEmail = order?.customer_details?.customer_email;
+  return (
+    typeof email === "string" &&
+    typeof orderEmail === "string" &&
+    orderEmail.toLowerCase() === email.toLowerCase()
+  );
+}
+
+async function authenticateUser(request, env) {
+  const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return { user: null, error: "Authentication required.", status: 401 };
+  if (!env.FIREBASE_WEB_API_KEY) {
+    return {
+      user: null,
+      error: "Firebase identity verification is not configured.",
+      status: 503,
+    };
+  }
+
+  try {
+    const response = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+      },
+    );
+    if (!response.ok) {
+      return { user: null, error: "Authentication required.", status: 401 };
+    }
+    const data = await response.json();
+    const user = data.users?.[0];
+    if (!user || user.disabled || !user.email) {
+      return { user: null, error: "Authentication required.", status: 401 };
+    }
+    return { user };
+  } catch {
+    return {
+      user: null,
+      error: "Could not verify Firebase identity.",
+      status: 502,
+    };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Webhook first, and deliberately outside the PROXY_TOKEN check: Cashfree
-    // cannot send our bearer token, it authenticates with an HMAC signature.
+    // Cashfree cannot send a Firebase user token, so the webhook authenticates
+    // with its HMAC signature instead.
     if (url.pathname === "/webhook/cashfree") {
       if (request.method !== "POST") return jsonError("Method not allowed", 405);
       return handleCashfreeWebhook(request, env);
@@ -549,28 +599,43 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
-    if (!env.CASHFREE_APP_ID || !env.CASHFREE_APP_SECRET) {
-      return jsonError("Cashfree proxy secrets are not set on the worker.", 500);
-    }
-    if (env.PROXY_TOKEN) {
-      const auth = request.headers.get("Authorization") || "";
-      if (auth !== `Bearer ${env.PROXY_TOKEN}`) {
-        return jsonError("Unauthorized", 401);
-      }
-    }
     if (!ORDER_ROUTE.test(url.pathname)) {
       return jsonError("Not found", 404);
     }
-
     const statusMatch = url.pathname.match(STATUS_ROUTE);
     const paymentsMatch = url.pathname.match(PAYMENTS_ROUTE);
+    const orderMatch = url.pathname.match(ORDER_ONLY_ROUTE);
+    const isCreateOrder = url.pathname === "/orders";
+    if (isCreateOrder ? request.method !== "POST" : request.method !== "GET") {
+      return jsonError("Method not allowed", 405);
+    }
+    if (!env.CASHFREE_APP_ID || !env.CASHFREE_APP_SECRET) {
+      return jsonError("Cashfree proxy secrets are not set on the worker.", 500);
+    }
+    const authResult = await authenticateUser(request, env);
+    if (!authResult.user) {
+      return jsonError(authResult.error, authResult.status);
+    }
+    const userEmail = authResult.user.email;
     if (statusMatch || paymentsMatch) {
-      if (request.method !== "GET") {
-        return jsonError("Method not allowed", 405);
-      }
       const base = cashfreeBase(env);
       if (!base) return jsonError("Cashfree mode or API base is not configured.", 500);
-      if (statusMatch) return orderStatus(base, statusMatch[1], env);
+      if (statusMatch) {
+        return orderStatus(base, statusMatch[1], env, userEmail);
+      }
+      const ownerCheck = await cashfreeFetch(
+        base,
+        `/orders/${paymentsMatch[1]}`,
+        "GET",
+        null,
+        env,
+      );
+      if (!ownerCheck) return jsonError("Could not reach Cashfree.", 502);
+      if (!ownerCheck.ok) return withCors(ownerCheck);
+      const order = await ownerCheck.json().catch(() => null);
+      if (!orderBelongsToUser(order, userEmail)) {
+        return jsonError("Order not found.", 404);
+      }
       const upstream = await cashfreeFetch(
         base,
         `/orders/${paymentsMatch[1]}/payments`,
@@ -582,17 +647,41 @@ export default {
       return withCors(upstream);
     }
 
-    if (request.method !== "GET" && request.method !== "POST") {
-      return jsonError("Method not allowed", 405);
-    }
-
     const base = cashfreeBase(env);
     if (!base) return jsonError("Cashfree mode or API base is not configured.", 500);
 
-    const body = request.method === "POST" ? await request.text() : null;
-    const upstream = await cashfreeFetch(base, url.pathname, request.method, body, env);
+    if (isCreateOrder) {
+      const contentLength = Number(request.headers.get("Content-Length"));
+      if (Number.isFinite(contentLength) && contentLength > 16384) {
+        return jsonError("Order request is too large.", 413);
+      }
+      const body = await request.text();
+      if (new TextEncoder().encode(body).byteLength > 16384) {
+        return jsonError("Order request is too large.", 413);
+      }
+      let orderRequest;
+      try {
+        orderRequest = JSON.parse(body);
+      } catch {
+        return jsonError("Invalid order request.", 400);
+      }
+      if (!orderBelongsToUser(orderRequest, userEmail)) {
+        return jsonError("Order customer must match the signed-in account.", 403);
+      }
+      const upstream = await cashfreeFetch(base, "/orders", "POST", body, env);
+      if (!upstream) return jsonError("Could not reach Cashfree.", 502);
+      return withCors(upstream);
+    }
+
+    if (!orderMatch) return jsonError("Not found", 404);
+    const upstream = await cashfreeFetch(base, url.pathname, "GET", null, env);
     if (!upstream) {
       return jsonError("Could not reach Cashfree.", 502);
+    }
+    if (!upstream.ok) return withCors(upstream);
+    const order = await upstream.clone().json().catch(() => null);
+    if (!orderBelongsToUser(order, userEmail)) {
+      return jsonError("Order not found.", 404);
     }
     return withCors(upstream);
   },

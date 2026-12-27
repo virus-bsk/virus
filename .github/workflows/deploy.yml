@@ -30,9 +30,9 @@ jobs:
 
       - name: Create .env file
         env:
-          GEMINI_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
           GEMINI_ADMIN_JOBS_MODELS: ${{ vars.VITE_ADMIN_JOBS_GEMINI_MODELS }}
           GEMINI_RESUME_MODELS: ${{ vars.VITE_RESUME_BUILDER_GEMINI_MODELS }}
+          SECURE_API_URL: ${{ vars.VITE_SECURE_API_URL }}
           BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
           FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
@@ -48,27 +48,21 @@ jobs:
           EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
           CASHFREE_MODE: ${{ secrets.VITE_CASHFREE_MODE }}
           CASHFREE_API_BASE: ${{ secrets.VITE_CASHFREE_API_BASE }}
-          CASHFREE_PROXY_TOKEN: ${{ secrets.VITE_CASHFREE_PROXY_TOKEN }}
           CASHFREE_API_VERSION: ${{ vars.VITE_CASHFREE_API_VERSION || '2023-08-01' }}
           CASHFREE_SDK_URL: ${{ vars.VITE_CASHFREE_SDK_URL || 'https://sdk.cashfree.com/js/v3/cashfree.js' }}
           CLINE_BASE_URL: ${{ secrets.VITE_CLINEC_BASE_URL }}
           CLINE_MODEL: ${{ vars.VITE_CLINEC_MODEL }}
           CLINE_MODELS: ${{ vars.VITE_CLINEC_MODELS }}
-          GITHUB_DISPATCH_TOKEN: ${{ secrets.VITE_GITHUB_DISPATCH_TOKEN }}
           GITHUB_REPO: ${{ vars.VITE_GITHUB_REPO }}
-          GITHUB_API_BASE_URL: ${{ vars.VITE_GITHUB_API_BASE_URL }}
           GITHUB_WEB_BASE_URL: ${{ vars.VITE_GITHUB_WEB_BASE_URL }}
           GITHUB_WORKFLOW_FILE: ${{ vars.VITE_GITHUB_FETCH_WORKFLOW_FILE }}
-          GITHUB_REF: ${{ vars.VITE_GITHUB_REF }}
-          GITHUB_API_VERSION: ${{ vars.VITE_GITHUB_API_VERSION }}
         run: |
-          if [ -z "$GEMINI_KEY" ]; then
-            echo "❌ VITE_GEMINI_API_KEY secret is not set"
+          if [ -z "$SECURE_API_URL" ]; then
+            echo "❌ VITE_SECURE_API_URL variable is not set"
             exit 1
           fi
-          echo "✅ Gemini secret is available"
 
-          echo "VITE_GEMINI_API_KEY=$GEMINI_KEY" > .env
+          echo "VITE_SECURE_API_URL=$SECURE_API_URL" > .env
           echo "VITE_ADMIN_JOBS_GEMINI_MODELS=$GEMINI_ADMIN_JOBS_MODELS" >> .env
           echo "VITE_RESUME_BUILDER_GEMINI_MODELS=$GEMINI_RESUME_MODELS" >> .env
           echo "VITE_BASE_PATH=$BASE_PATH" >> .env
@@ -114,7 +108,6 @@ jobs:
           fi
           echo "VITE_CASHFREE_MODE=$CASHFREE_MODE" >> .env
           echo "VITE_CASHFREE_API_BASE=$CASHFREE_API_BASE" >> .env
-          echo "VITE_CASHFREE_PROXY_TOKEN=$CASHFREE_PROXY_TOKEN" >> .env
           echo "VITE_CASHFREE_API_VERSION=$CASHFREE_API_VERSION" >> .env
           echo "VITE_CASHFREE_SDK_URL=$CASHFREE_SDK_URL" >> .env
 
@@ -138,32 +131,11 @@ jobs:
             echo "✅ Cline proxy URL is available"
           fi
 
-          # Manual "Run Daily Fetch Cron Now" button (admin console).
-          # Optional — if unset the button reports "not configured", but the
-          # automatic daily 06:00 UTC cron (fetch-jobs.yml) is untouched.
-          echo "VITE_GITHUB_DISPATCH_TOKEN=$GITHUB_DISPATCH_TOKEN" >> .env
+          # Public workflow metadata only. The dispatch credential stays in
+          # the secure API worker and is never written to the frontend build.
           echo "VITE_GITHUB_REPO=$GITHUB_REPO" >> .env
-          echo "VITE_GITHUB_API_BASE_URL=$GITHUB_API_BASE_URL" >> .env
           echo "VITE_GITHUB_WEB_BASE_URL=$GITHUB_WEB_BASE_URL" >> .env
           echo "VITE_GITHUB_FETCH_WORKFLOW_FILE=$GITHUB_WORKFLOW_FILE" >> .env
-          echo "VITE_GITHUB_REF=$GITHUB_REF" >> .env
-          echo "VITE_GITHUB_API_VERSION=$GITHUB_API_VERSION" >> .env
-          if [ -z "$GITHUB_DISPATCH_TOKEN" ]; then
-            echo "⚠️ VITE_GITHUB_DISPATCH_TOKEN is unset — manual cron button disabled"
-          else
-            echo "✅ GitHub dispatch token is available"
-          fi
-
-      - name: Check Gemini secret
-        env:
-          GEMINI_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
-        run: |
-          if [ -z "$GEMINI_KEY" ]; then
-            echo "❌ Gemini secret is EMPTY"
-            exit 1
-          else
-            echo "✅ Gemini secret is available"
-          fi
 
       - name: Check EmailJS secrets
         env:

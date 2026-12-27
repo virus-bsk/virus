@@ -1,0 +1,51 @@
+name: Deploy Secure API Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/secure-api/**"
+      - ".github/workflows/deploy-secure-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
+      FIREBASE_WEB_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      GITHUB_DISPATCH_TOKEN: ${{ secrets.VITE_GITHUB_DISPATCH_TOKEN }}
+      GEMINI_RESUME_MODELS: ${{ vars.VITE_RESUME_BUILDER_GEMINI_MODELS }}
+      GEMINI_JOBS_MODELS: ${{ vars.VITE_ADMIN_JOBS_GEMINI_MODELS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Deploy Worker and upload secrets
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY FIREBASE_WEB_API_KEY GITHUB_DISPATCH_TOKEN GEMINI_RESUME_MODELS GEMINI_JOBS_MODELS; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub secret or variable: $name" >&2
+              exit 1
+            fi
+          done
+
+          npx --yes wrangler@4.176.0 deploy --config server/secure-api/wrangler.toml \
+            --var "GEMINI_RESUME_MODELS:$GEMINI_RESUME_MODELS" \
+            --var "GEMINI_JOBS_MODELS:$GEMINI_JOBS_MODELS"
+
+          printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@4.176.0 secret put GEMINI_API_KEY --config server/secure-api/wrangler.toml
+          printf '%s' "$FIREBASE_WEB_API_KEY" | npx --yes wrangler@4.176.0 secret put FIREBASE_WEB_API_KEY --config server/secure-api/wrangler.toml
+          printf '%s' "$GITHUB_DISPATCH_TOKEN" | npx --yes wrangler@4.176.0 secret put GITHUB_DISPATCH_TOKEN --config server/secure-api/wrangler.toml

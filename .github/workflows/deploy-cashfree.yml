@@ -1,0 +1,67 @@
+name: Deploy Cashfree Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/cashfree/**"
+      - ".github/workflows/deploy-cashfree.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CASHFREE_APP_ID: ${{ secrets.CASHFREE_APP_ID }}
+      CASHFREE_APP_SECRET: ${{ secrets.CASHFREE_APP_SECRET }}
+      FIREBASE_WEB_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      CASHFREE_WEBHOOK_SECRET: ${{ secrets.CASHFREE_WEBHOOK_SECRET }}
+      FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Deploy Worker and upload secrets
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CASHFREE_APP_ID CASHFREE_APP_SECRET FIREBASE_WEB_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
+
+          if [ -n "$FIREBASE_PROJECT_ID" ] || [ -n "$FIREBASE_CLIENT_EMAIL" ] || [ -n "$FIREBASE_PRIVATE_KEY" ]; then
+            if [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_CLIENT_EMAIL" ] || [ -z "$FIREBASE_PRIVATE_KEY" ]; then
+              echo "Set all three Firebase service-account secrets or leave all three empty." >&2
+              exit 1
+            fi
+          fi
+
+          npx --yes wrangler@4.176.0 deploy --config server/cashfree/wrangler.toml
+
+          printf '%s' "$CASHFREE_APP_ID" | npx --yes wrangler@4.176.0 secret put CASHFREE_APP_ID --config server/cashfree/wrangler.toml
+          printf '%s' "$CASHFREE_APP_SECRET" | npx --yes wrangler@4.176.0 secret put CASHFREE_APP_SECRET --config server/cashfree/wrangler.toml
+          printf '%s' "$FIREBASE_WEB_API_KEY" | npx --yes wrangler@4.176.0 secret put FIREBASE_WEB_API_KEY --config server/cashfree/wrangler.toml
+
+          if [ -n "$CASHFREE_WEBHOOK_SECRET" ]; then
+            printf '%s' "$CASHFREE_WEBHOOK_SECRET" | npx --yes wrangler@4.176.0 secret put CASHFREE_WEBHOOK_SECRET --config server/cashfree/wrangler.toml
+          fi
+          if [ -n "$FIREBASE_PROJECT_ID" ]; then
+            printf '%s' "$FIREBASE_PROJECT_ID" | npx --yes wrangler@4.176.0 secret put FIREBASE_PROJECT_ID --config server/cashfree/wrangler.toml
+            printf '%s' "$FIREBASE_CLIENT_EMAIL" | npx --yes wrangler@4.176.0 secret put FIREBASE_CLIENT_EMAIL --config server/cashfree/wrangler.toml
+            printf '%s' "$FIREBASE_PRIVATE_KEY" | npx --yes wrangler@4.176.0 secret put FIREBASE_PRIVATE_KEY --config server/cashfree/wrangler.toml
+          fi

@@ -18,31 +18,14 @@ import {
 import { auth } from "../firebase";
 import { userDocId } from "../utils/userProfile";
 import { config } from "../config";
+import { generateGeminiContent } from "../services/gemini";
 import "../pages/Admin.css";
 
 const JOBS = "jobApps";
 const PROFILE_PATH = "jobProfile/admin";
 
-// Dynamic import for GoogleGenAI to reduce initial bundle size
-let googleGenAILib = null;
-
-const loadGoogleGenAI = async () => {
-  if (googleGenAILib) return googleGenAILib;
-  const module = await import("@google/genai");
-  googleGenAILib = module;
-  return module;
-};
-
-const apiKey = config.gemini.apiKey;
-const initializeAI = async () => {
-  const { GoogleGenAI } = await loadGoogleGenAI();
-  return apiKey ? new GoogleGenAI({ apiKey }) : null;
-};
-
-// Try-in-order fallback chain for the AI Jobs tab — all three verified
-// working against this API key (tested 2026-10-16): the retired 2.x GA models
-// return 404 and the 3.6+ models currently 503 for this key, so stick to
-// these. ResumeBuilder.jsx keeps its own separate chain — do not sync.
+// The worker must allow each configured model; ResumeBuilder.jsx keeps its
+// own separate model chain.
 const AI_MODELS = config.gemini.adminJobsModels;
 
 const STATUSES = [
@@ -175,14 +158,14 @@ Respond with ONLY a JSON object — no markdown fences, no commentary — with e
 }`;
 }
 
-async function runAi(ai, profile, job) {
-  if (!ai) throw new Error("VITE_GEMINI_API_KEY is missing.");
+async function runAi(profile, job) {
   const prompt = buildPrompt(profile, job);
   let response = null;
   let lastError = null;
   for (const model of AI_MODELS) {
     try {
-      response = await ai.models.generateContent({
+      response = await generateGeminiContent({
+        scope: "jobs",
         model,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
@@ -372,9 +355,8 @@ export default function AdminJobs() {
 
   const handleAi = async (job) => {
     if (busyId) return;
-    const ai = await initializeAI();
-    if (!ai) {
-      setToast({ type: "error", message: "Gemini key missing (VITE_GEMINI_API_KEY)." });
+    if (!config.secureApi.baseUrl) {
+      setToast({ type: "error", message: "Secure AI service is not configured." });
       return;
     }
     if (!profileReady) {
@@ -383,7 +365,7 @@ export default function AdminJobs() {
     }
     setBusyId(job.id);
     try {
-      const fit = await runAi(ai, profile, job);
+      const fit = await runAi(profile, job);
       const res = await updateDocument(`${JOBS}/${job.id}`, { fit, updatedAt: serverTimestamp() });
       if (!res.ok) throw new Error("Could not save the AI result.");
       setJobs((prev) => prev.map((x) => (x.id === job.id ? { ...x, fit } : x)));

@@ -15,6 +15,7 @@ import {
 } from "../utils/fileParser";
 import { auth } from "../firebase";
 import { config } from "../config";
+import { generateGeminiContent } from "../services/gemini";
 import {
   getDocument,
   serverTimestamp,
@@ -27,7 +28,6 @@ import "./ResumeBuilder.css";
 // These load only when the user actually performs the export action
 let jsPDFLib = null;
 let html2canvasLib = null;
-let googleGenAILib = null;
 
 const loadJSPDF = async () => {
   if (jsPDFLib) return jsPDFLib;
@@ -41,20 +41,6 @@ const loadHtml2Canvas = async () => {
   const module = await import("html2canvas");
   html2canvasLib = module;
   return module;
-};
-
-const loadGoogleGenAI = async () => {
-  if (googleGenAILib) return googleGenAILib;
-  const module = await import("@google/genai");
-  googleGenAILib = module;
-  return module;
-};
-
-// Initialize Gemini AI client for suggestions (lazy load)
-const initializeGeminiAI = async () => {
-  const { GoogleGenAI } = await loadGoogleGenAI();
-  const apiKey = config.gemini.apiKey;
-  return apiKey ? new GoogleGenAI({ apiKey }) : null;
 };
 
 const AI_MODELS = config.gemini.resumeBuilderModels;
@@ -579,10 +565,9 @@ function ResumeBuilder({ onClose }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const ai = await initializeGeminiAI();
-    if (!ai) {
+    if (!config.secureApi.baseUrl) {
       setAiMessage(
-        "⚠️ AI API key not configured. Add VITE_GEMINI_API_KEY to .env",
+        "⚠️ Secure AI service is not configured. Add VITE_SECURE_API_URL.",
       );
       return;
     }
@@ -608,7 +593,8 @@ function ResumeBuilder({ onClose }) {
       // Try each AI model until one works
       for (const model of AI_MODELS) {
         try {
-          response = await ai.models.generateContent({
+          response = await generateGeminiContent({
+            scope: "resume",
             model,
             contents: [{ role: "user", parts: [{ text: prompt }] }],
           });
@@ -946,10 +932,9 @@ function ResumeBuilder({ onClose }) {
 
   // AI suggestion helper - asks Gemini to suggest content for the current section
   const getAISuggestion = async (sectionId) => {
-    const ai = await initializeGeminiAI();
-    if (!ai) {
+    if (!config.secureApi.baseUrl) {
       setAiMessage(
-        "⚠️ AI API key not configured. Add VITE_GEMINI_API_KEY to .env",
+        "⚠️ Secure AI service is not configured. Add VITE_SECURE_API_URL.",
       );
       return;
     }
@@ -1007,7 +992,8 @@ IMPORTANT: Return ONLY valid JSON. No markdown, no explanation.`;
 
       for (const model of AI_MODELS) {
         try {
-          response = await ai.models.generateContent({
+          response = await generateGeminiContent({
+            scope: "resume",
             model,
             contents: [{ role: "user", parts: [{ text: prompt }] }],
           });

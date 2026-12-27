@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import { config } from "../config";
 import {
   FaArrowDown,
   FaArrowRight,
@@ -49,7 +48,9 @@ import {
   SiZensar,
   SiSpring,
 } from "react-icons/si";
+import { config } from "../config";
 import { loadPortfolioProfile } from "../services/portfolioProfile";
+import { generateGeminiContent } from "../services/gemini";
 import { getExperienceYears } from "../utils/portfolioExperience";
 import BrandLoader from "../components/BrandLoader";
 import "./VenkateshBharath.css";
@@ -868,8 +869,7 @@ function answerFromProfile(question, profile) {
 }
 
 async function generatePortfolioAnswer(question, conversation, profile) {
-  const apiKey = config.gemini.apiKey;
-  if (!apiKey) {
+  if (!config.secureApi.baseUrl) {
     return answerFromProfile(question, profile);
   }
 
@@ -900,19 +900,18 @@ async function generatePortfolioAnswer(question, conversation, profile) {
   }));
 
   try {
-    const { GoogleGenAI } = await import("@google/genai");
-    const ai = new GoogleGenAI({ apiKey });
     let lastError;
     for (const model of ["gemini-flash-lite-latest", "gemini-3.8-flash"]) {
       try {
-        const response = await ai.models.generateContent({
+        const response = await generateGeminiContent({
+          scope: "portfolio",
           model,
           contents: history,
           config: {
             systemInstruction,
             temperature: 0.65,
-            abortSignal: AbortSignal.timeout(15000),
           },
+          signal: AbortSignal.timeout(15000),
         });
         const answer = response.text?.trim();
         if (answer) return answer;

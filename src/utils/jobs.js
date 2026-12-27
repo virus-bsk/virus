@@ -11,6 +11,7 @@ import {
 } from "./firestore";
 import { clineChat } from "../services/cline";
 import { config } from "../config";
+import { auth } from "../firebase";
 
 export const JOBS_COLLECTION = "jobs";
 
@@ -192,7 +193,7 @@ export async function fetchJobsWithAI() {
 // workflow on demand via GitHub's REST API (workflow_dispatch), e.g. from
 // the admin console's "Run Daily Fetch Cron Now" button.
 //
-// Requires VITE_GITHUB_DISPATCH_TOKEN and VITE_GITHUB_REPO to be configured.
+// The secure API worker validates the signed-in admin and holds the token.
 // Returns { ok, error? }.
 // ---------------------------------------------------------------------------
 export const GITHUB_REPO = config.github.repository;
@@ -203,56 +204,29 @@ export const GITHUB_FETCH_WORKFLOW_URL =
   : "";
 
 export async function runDailyJobsCron() {
-  const token = config.github.dispatchToken;
-  if (
-    !GITHUB_REPO ||
-    !token ||
-    !config.github.apiBaseUrl ||
-    !GITHUB_WORKFLOW_FILE ||
-    !config.github.ref ||
-    !config.github.apiVersion
-  ) {
+  const baseUrl = config.secureApi.baseUrl?.replace(/\/+$/, "");
+  const user = auth.currentUser;
+  if (!baseUrl || !user) {
     return {
       ok: false,
       error:
-        "Manual trigger is not fully configured. Set the GitHub repository, workflow, API settings, and dispatch token; the daily scheduled run is unaffected.",
+        "Sign in as the admin and configure the secure API service; the daily scheduled run is unaffected.",
     };
   }
 
   try {
-    const res = await fetch(
-      `${config.github.apiBaseUrl}/repos/${GITHUB_REPO}/actions/workflows/${GITHUB_WORKFLOW_FILE}/dispatches`,
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${token}`,
-          "X-GitHub-Api-Version": config.github.apiVersion,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ref: config.github.ref }),
+    const res = await fetch(`${baseUrl}/api/jobs/dispatch`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${await user.getIdToken()}`,
       },
-    );
-
-    // 204 No Content on success.
+    });
     if (res.ok) return { ok: true };
 
-    let detail = "";
-    try {
-      const data = await res.json();
-      if (data?.message) detail = ` — ${data.message}`;
-    } catch {
-      /* non-JSON error body */
-    }
-    const hints = {
-      401: "Token is invalid or expired.",
-      403: "Token does not have Actions read/write access to the repository.",
-      404: "Repository or workflow not found (check VITE_GITHUB_REPO and token scope).",
-      422: "Workflow file is missing from the main branch or lacks a workflow_dispatch trigger.",
-    };
+    const data = await res.json().catch(() => ({}));
     return {
       ok: false,
-      error: `GitHub dispatch failed (${res.status})${detail}. ${hints[res.status] || "Try again."}`,
+      error: data.error || `Secure API request failed (${res.status}).`,
     };
   } catch (err) {
     return { ok: false, error: `GitHub dispatch failed: ${err.message}` };

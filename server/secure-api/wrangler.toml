@@ -1,0 +1,35 @@
+name = "bskcoding-secure-api"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://bskcoding.com,http://localhost:5173"
+ADMIN_EMAIL = "bharathbsk97@gmail.com"
+GITHUB_REPOSITORY = "bskcoding/bskcoding"
+GITHUB_WORKFLOW_FILE = "fetch-jobs.yml"
+GITHUB_REF = "main"
+GITHUB_API_VERSION = "2022-11-28"
+
+[[ratelimits]]
+name = "REQUEST_LIMITER"
+namespace_id = "72511"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "72512"
+
+  [ratelimits.simple]
+  limit = 15
+  period = 60
+
+[[ratelimits]]
+name = "DISPATCH_LIMITER"
+namespace_id = "72513"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60

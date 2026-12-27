@@ -60,9 +60,8 @@ export default defineConfig(({ mode }) => {
             if (id.includes("firebase/firestore")) return "firebase-firestore";
             if (id.includes("firebase/analytics")) return "firebase-analytics";
 
-            // Heavily-weighted libraries. jspdf/html2canvas/@google/genai are
+            // Heavily-weighted libraries. jspdf/html2canvas are
             // only ever loaded via dynamic import, so their chunks stay lazy.
-            if (id.includes("@google/genai")) return "vendor-google-genai";
             if (id.includes("jspdf")) return "vendor-jspdf";
             if (id.includes("html2canvas")) return "vendor-html2canvas";
             if (id.includes("react-icons")) return "vendor-react-icons";
