@@ -1,44 +1,102 @@
-function Contact() {
-  return (
-    <div className="main-container">
-      <section className="header-section">
-        <div className="logo-container">
-          <span className="logo-icon">✉️</span>
-          <h1 className="logo-text">Contact Us</h1>
-        </div>
-        <p className="subtitle">
-          Have questions? Reach out and we'll help you choose the best learning
-          path.
-        </p>
-      </section>
+import { useState } from "react";
+import EmailContactModal from "../components/EmailContactModal";
+import "./ContactReference.css";
 
-      <section className="stats-section contact-section">
-        <div className="contact-grid">
-          <div className="contact-card">
-            <h2>Email Support</h2>
-            <p>support@bskcoding.com</p>
-          </div>
-          <div className="contact-card">
-            <h2>Location</h2>
-            <p>Virtual — based in Kuppam, Chittoor, Andhra Pradesh</p>
-          </div>
-          {/* Third card — reuses the existing .contact-card:nth-child(3)
-              accent (green) that was already in App.css and unused. */}
-          <div className="contact-card">
-            <h2>LinkedIn</h2>
+function Contact() {
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+
+  return (
+    <>
+      <main className="contact-reference-page">
+        <section className="contact-reference-hero">
+          <div className="contact-reference-copy">
+            <span className="contact-reference-eyebrow">✉️ Get in touch</span>
+            <h1>
+              Let&apos;s build your
+              <span> learning journey</span>
+            </h1>
             <p>
+              Have a question about a course, interview preparation, account
+              access, or a 1:1 session? Reach out and we&apos;ll help you choose
+              the right next step.
+            </p>
+            <div className="contact-reference-actions">
+              <button
+                type="button"
+                className="contact-reference-primary"
+                onClick={() => setEmailModalOpen(true)}
+              >
+                Send an Email
+              </button>
               <a
-                href="https://www.linkedin.com/company/bsk-coding/"
+                className="contact-reference-secondary"
+                href="https://topmate.io/venkatesh_bharath"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                BSK Coding
+                Book a 1:1 Call
               </a>
-            </p>
+            </div>
           </div>
-        </div>
-      </section>
-    </div>
+          <aside className="contact-reference-status" aria-label="Support status">
+            <span className="contact-reference-status-dot" />
+            <div>
+              <strong>Support is available</strong>
+              <p>Questions, course guidance, account help and 1:1 sessions.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section className="contact-reference-grid" aria-label="Contact options">
+          <article className="contact-reference-card">
+            <span className="contact-reference-icon">✉️</span>
+            <h2>Email Support</h2>
+            <p>Send a message directly to the BSK Coding support team.</p>
+            <button type="button" onClick={() => setEmailModalOpen(true)}>
+              support@bskcoding.com
+            </button>
+          </article>
+
+          <article className="contact-reference-card">
+            <span className="contact-reference-icon">📍</span>
+            <h2>Location</h2>
+            <p>Virtual learning support, based in Kuppam, Chittoor, Andhra Pradesh.</p>
+            <span className="contact-reference-muted">Available online</span>
+          </article>
+
+          <article className="contact-reference-card">
+            <span className="contact-reference-icon">💼</span>
+            <h2>LinkedIn</h2>
+            <p>Follow BSK Coding for updates, learning content and announcements.</p>
+            <a
+              href="https://www.linkedin.com/company/bsk-coding/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open BSK Coding
+            </a>
+          </article>
+
+          <article className="contact-reference-card">
+            <span className="contact-reference-icon">📞</span>
+            <h2>1:1 Call</h2>
+            <p>Book a personal session for learning guidance and career direction.</p>
+            <a
+              href="https://topmate.io/venkatesh_bharath"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Topmate
+            </a>
+          </article>
+        </section>
+      </main>
+
+      <EmailContactModal
+        isOpen={emailModalOpen}
+        onClose={() => setEmailModalOpen(false)}
+      />
+    </>
   );
 }
 

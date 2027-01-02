@@ -1,0 +1,461 @@
+/* Shared visual system for React course routes */
+.reference-chrome-header {
+  background: rgba(5, 9, 20, 0.88);
+  border-bottom-color: rgba(148, 163, 184, 0.12);
+  backdrop-filter: blur(18px);
+}
+
+.reference-chrome-footer {
+  background: #050914;
+  border-top-color: rgba(148, 163, 184, 0.12);
+}
+
+.course-hero,
+.react-course-hero {
+  position: relative;
+  isolation: isolate;
+  margin: -40px -24px 0;
+  padding: 78px 24px 70px;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 18% 12%, rgba(79, 124, 255, 0.24), transparent 34rem),
+    radial-gradient(circle at 82% 30%, rgba(139, 92, 246, 0.14), transparent 30rem),
+    #050914;
+  background-size: 56px 56px, 56px 56px, auto, auto, auto;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.course-hero::after,
+.react-course-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 8% 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(79, 124, 255, 0.55), transparent);
+  z-index: -1;
+}
+
+.course-title,
+.react-course-hero h1 {
+  max-width: 900px;
+  color: transparent;
+  background: linear-gradient(100deg, #8fb0ff 0%, #4f7cff 38%, #a78bfa 72%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.04em;
+}
+
+.course-subtitle,
+.react-course-hero p {
+  max-width: 820px;
+  color: #94a3b8;
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.back-button,
+.react-course-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  margin-bottom: 24px;
+  color: #aebcd1;
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.back-button:hover,
+.react-course-back:hover {
+  color: #ffffff;
+  border-color: rgba(79, 124, 255, 0.48);
+  background: rgba(79, 124, 255, 0.12);
+}
+
+.course-stats,
+.react-course-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.stat-pill,
+.react-course-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  color: #aebcd1;
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.stat-pill .stat-value,
+.react-course-stats strong {
+  color: #8fb0ff;
+}
+
+.lessons-section {
+  padding: 48px 0 8px;
+}
+
+.lesson-category {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
+}
+
+.lesson-category-title {
+  color: #dbe3f0;
+  font-size: 1.35rem;
+}
+
+.lesson-category-count {
+  color: #94a3b8;
+  background: rgba(79, 124, 255, 0.1);
+  border: 1px solid rgba(79, 124, 255, 0.18);
+}
+
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lesson-card {
+  min-height: 175px;
+  color: #dbe3f0;
+  background: rgba(18, 27, 49, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lesson-card:hover {
+  background: rgba(26, 37, 64, 0.88);
+  border-color: rgba(79, 124, 255, 0.48);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 32px -18px rgba(79, 124, 255, 0.45);
+}
+
+.lesson-number,
+.lesson-play-btn,
+.lesson-duration {
+  color: #8fb0ff;
+}
+
+.lesson-number {
+  background: rgba(79, 124, 255, 0.1);
+  border: 1px solid rgba(79, 124, 255, 0.18);
+}
+
+.lesson-title {
+  color: #f8fafc;
+}
+
+.lesson-desc {
+  color: #94a3b8;
+}
+
+.react-course-page {
+  background: #050914;
+  color: #dbe3f0;
+  padding: 40px 24px 48px;
+}
+
+.react-course-kicker {
+  color: #8fb0ff;
+}
+
+.react-course-workspace {
+  padding-top: 28px;
+}
+
+.react-course-sidebar,
+.react-course-content {
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
+}
+
+.react-course-sidebar {
+  overflow: hidden;
+}
+
+.react-course-sidebar-top,
+.react-course-filters,
+.react-course-pagination {
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+.react-course-sidebar input {
+  color: #dbe3f0;
+  background: #0c1324;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+}
+
+.react-course-filters button,
+.react-course-pagination button,
+.react-course-nav-item {
+  color: #94a3b8;
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+.react-course-filters button:hover,
+.react-course-filters button.active,
+.react-course-nav-item:hover,
+.react-course-nav-item.selected {
+  color: #ffffff;
+  background: rgba(79, 124, 255, 0.12);
+  border-color: rgba(79, 124, 255, 0.42);
+}
+
+.react-course-nav-item span,
+.react-course-nav-item small,
+.react-course-content-kicker {
+  color: #8fb0ff;
+}
+
+.react-course-content h2,
+.react-course-content h3,
+.react-course-content h4 {
+  color: #f8fafc;
+}
+
+.react-course-content p,
+.react-course-content li {
+  color: #94a3b8;
+}
+
+.react-course-code,
+.react-course-example {
+  background: #0c1324;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 14px;
+}
+
+.llm-course-page .course-hero {
+  margin: 0;
+  padding: 78px 24px 70px;
+}
+
+.llm-course-page .lesson-category {
+  background: rgba(13, 20, 38, 0.72);
+  border-color: rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+}
+
+.llm-course-page .lesson-card {
+  background: rgba(18, 27, 49, 0.72);
+  border-color: rgba(148, 163, 184, 0.12);
+  border-radius: 16px;
+}
+
+.llm-course-page .lesson-card:hover {
+  border-color: rgba(79, 124, 255, 0.48);
+  box-shadow: 0 18px 32px -18px rgba(79, 124, 255, 0.45);
+}
+
+@media (max-width: 900px) {
+  .course-hero,
+  .react-course-hero {
+    margin: -40px -24px 0;
+    padding: 58px 24px 54px;
+  }
+
+  .lessons-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .course-hero,
+  .react-course-hero {
+    margin: -40px -16px 0;
+    padding: 52px 16px 48px;
+  }
+
+  .course-title,
+  .react-course-hero h1 {
+    font-size: 2.35rem;
+  }
+
+  .lessons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-category {
+    padding: 18px;
+  }
+}
+
+/* SQL legacy selectors are bundled separately and must not win over the
+   shared course route visual system. */
+.sql-course-page.sql-course-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 40px 24px 48px;
+  background: #050914;
+  color: #dbe3f0;
+}
+
+.sql-course-page .course-hero {
+  position: relative;
+  isolation: isolate;
+  margin: -40px -24px 0;
+  padding: 78px 24px 70px;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 18% 12%, rgba(79, 124, 255, 0.24), transparent 34rem),
+    radial-gradient(circle at 82% 30%, rgba(139, 92, 246, 0.14), transparent 30rem),
+    #050914;
+  background-size: 56px 56px, 56px 56px, auto, auto, auto;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.sql-course-page .course-title {
+  max-width: 900px;
+  color: transparent;
+  background: linear-gradient(100deg, #8fb0ff 0%, #4f7cff 38%, #a78bfa 72%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.04em;
+}
+
+.sql-course-page .course-subtitle {
+  max-width: 820px;
+  color: #94a3b8;
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.sql-course-page .back-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  margin-bottom: 24px;
+  color: #aebcd1;
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sql-course-page .back-button:hover {
+  color: #ffffff;
+  border-color: rgba(79, 124, 255, 0.48);
+  background: rgba(79, 124, 255, 0.12);
+}
+
+.sql-course-page .lessons-section {
+  padding: 48px 0 8px;
+}
+
+.sql-course-page .lesson-category {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: rgba(13, 20, 38, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
+}
+
+.sql-course-page .lesson-category-title {
+  color: #dbe3f0;
+  font-size: 1.35rem;
+}
+
+.sql-course-page .lesson-category-count {
+  color: #94a3b8;
+  background: rgba(79, 124, 255, 0.1);
+  border: 1px solid rgba(79, 124, 255, 0.18);
+}
+
+.sql-course-page .lessons-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sql-course-page .lesson-card {
+  min-height: 175px;
+  color: #dbe3f0;
+  background: rgba(18, 27, 49, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 16px;
+  font: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sql-course-page .lesson-card:hover {
+  background: rgba(26, 37, 64, 0.88);
+  border-color: rgba(79, 124, 255, 0.48);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 32px -18px rgba(79, 124, 255, 0.45);
+}
+
+.sql-course-page .lesson-number {
+  color: #8fb0ff;
+  background: rgba(79, 124, 255, 0.1);
+  border: 1px solid rgba(79, 124, 255, 0.18);
+}
+
+.sql-course-page .lesson-title {
+  color: #f8fafc;
+}
+
+.sql-course-page .lesson-desc {
+  color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+  .sql-course-page .course-hero {
+    margin: -40px -24px 0;
+    padding: 58px 24px 54px;
+  }
+
+  .sql-course-page .lessons-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .sql-course-page.sql-course-page {
+    padding: 40px 16px 48px;
+  }
+
+  .sql-course-page .course-hero {
+    margin: -40px -16px 0;
+    padding: 52px 16px 48px;
+  }
+
+  .sql-course-page .course-title {
+    font-size: 2.35rem;
+  }
+
+  .sql-course-page .lessons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sql-course-page .lesson-category {
+    padding: 18px;
+  }
+}

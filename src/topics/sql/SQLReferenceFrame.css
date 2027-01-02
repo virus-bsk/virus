@@ -1,0 +1,15 @@
+.sql-reference-frame {
+  display:block;
+  width:100vw;
+  height:100vh;
+  border:0;
+  background:#050914;
+}
+
+.app-shell:has(.sql-reference-frame) .page-container {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  overflow:visible;
+}

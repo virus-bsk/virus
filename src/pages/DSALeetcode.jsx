@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import VideoPlayerModal from "../components/VideoPlayerModal";
+import ReferenceChrome from "../components/ReferenceChrome";
 import { dsaLeetcodeProblems } from "../data/dsa/dsaLeetcodeProblems";
 import "./DSALeetcode.css";
 
@@ -42,6 +43,7 @@ function DSALeetcode() {
       : sortedProblems.filter((p) => p.category === selectedTopic);
 
   return (
+    <ReferenceChrome>
     <div className="dsa-leetcode-page">
       <section className="lc-hero">
         <Link to="/dsa" className="back-button">
@@ -142,6 +144,7 @@ function DSALeetcode() {
         explanation={selectedProblem?.explanation || ""}
       />
     </div>
+    </ReferenceChrome>
   );
 }
 

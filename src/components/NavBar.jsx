@@ -146,6 +146,10 @@ function NavBar({ onOpenChangePassword, onOpenFounder, theme, onToggleTheme }) {
               className="nav-logo"
             />
           </div>
+          <span className="nav-brand-text">
+            <b>BSK CODING</b>
+            <small>Code. Learn. Grow.</small>
+          </span>
         </NavLink>
 
         <button
@@ -167,16 +171,9 @@ function NavBar({ onOpenChangePassword, onOpenFounder, theme, onToggleTheme }) {
           <NavLink to="/" end className="nav-link" onClick={closeMenu}>
             <span>Home</span>
           </NavLink>
-          <button
-            type="button"
-            className="nav-link nav-link-btn"
-            onClick={() => {
-              closeMenu();
-              if (onOpenFounder) onOpenFounder();
-            }}
-          >
+          <NavLink to="/about" className="nav-link" onClick={closeMenu}>
             <span>About</span>
-          </button>
+          </NavLink>
           <NavLink to="/contact" className="nav-link" onClick={closeMenu}>
             <span>Contact</span>
           </NavLink>

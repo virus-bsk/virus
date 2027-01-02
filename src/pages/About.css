@@ -1,0 +1,217 @@
+.about-reference-page {
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:72px 24px 96px;
+  min-height:calc(100vh - 72px);
+  color:#dbe3f0;
+}
+
+.about-reference-hero {
+  display:grid;
+  grid-template-columns:1.35fr .65fr;
+  gap:48px;
+  align-items:end;
+  padding:72px 0 64px;
+  border-bottom:1px solid rgba(148,163,184,.12);
+}
+
+.about-reference-copy { max-width:760px; }
+.about-reference-eyebrow,.about-reference-kicker {
+  color:#8fb0ff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.about-reference-copy h1 {
+  margin:22px 0 18px;
+  font-size:clamp(46px,6vw,72px);
+  line-height:1.02;
+  letter-spacing:-.045em;
+  color:#f8fafc;
+}
+
+.about-reference-copy h1 span {
+  display:block;
+  background:linear-gradient(100deg,#8fb0ff,#4f7cff 55%,#22d3ee);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+
+.about-reference-copy > p {
+  margin:0;
+  color:#94a3b8;
+  font-size:18px;
+  line-height:1.75;
+}
+
+.about-reference-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:30px;
+}
+
+.about-reference-primary,.about-reference-secondary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:0 20px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.about-reference-primary { background:#4f7cff;color:#fff;border:1px solid #4f7cff; }
+.about-reference-secondary { background:rgba(13,20,38,.72);color:#dbe3f0;border:1px solid rgba(148,163,184,.22); }
+
+.about-reference-founder {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:22px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:18px;
+  background:rgba(13,20,38,.72);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.55);
+}
+
+.about-reference-founder img {
+  width:72px;
+  height:72px;
+  object-fit:cover;
+  border-radius:18px;
+  border:1px solid rgba(79,124,255,.35);
+}
+
+.about-reference-founder strong,.about-reference-founder span {
+  display:block;
+}
+.about-reference-founder strong { color:#f8fafc;font-size:16px; }
+.about-reference-founder span { margin-top:5px;color:#94a3b8;font-size:13px;line-height:1.5; }
+
+.about-reference-stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  padding:48px 0;
+}
+
+.about-reference-stats div {
+  padding:20px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:16px;
+  background:rgba(13,20,38,.72);
+  text-align:center;
+}
+.about-reference-stats strong,.about-reference-stats span { display:block; }
+.about-reference-stats strong { color:#8fb0ff;font-size:26px; }
+.about-reference-stats span { margin-top:5px;color:#94a3b8;font-size:13px; }
+
+.about-reference-section {
+  display:grid;
+  grid-template-columns:.75fr 1.25fr;
+  gap:48px;
+  padding:64px 0;
+  border-top:1px solid rgba(148,163,184,.12);
+}
+.about-reference-section h2 { margin:10px 0 0;color:#f8fafc;font-size:34px;letter-spacing:-.03em; }
+.about-reference-text p { margin:0 0 18px;color:#94a3b8;font-size:17px;line-height:1.75; }
+
+.about-reference-expertise {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.about-reference-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:999px;
+  background:rgba(13,20,38,.72);
+  color:#dbe3f0;
+  font-size:14px;
+  font-weight:600;
+}
+.about-reference-badge svg { width:18px;height:18px; }
+
+.about-reference-highlights {
+  display:grid;
+  gap:12px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.about-reference-highlights li {
+  padding:14px 16px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:12px;
+  background:rgba(13,20,38,.72);
+  color:#94a3b8;
+}
+
+.about-reference-socials {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  padding:64px 0 0;
+  border-top:1px solid rgba(148,163,184,.12);
+}
+.about-reference-socials a {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:18px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:16px;
+  background:rgba(13,20,38,.72);
+  color:#dbe3f0;
+  text-decoration:none;
+}
+.about-reference-socials svg { width:22px;height:22px;color:#8fb0ff; }
+.about-reference-socials span,.about-reference-socials small { display:block; }
+.about-reference-socials small { margin-top:4px;color:#94a3b8;font-size:12px; }
+
+.app-shell[data-theme="light"] .about-reference-page { color:#334155; }
+.app-shell[data-theme="light"] .about-reference-copy h1,
+.app-shell[data-theme="light"] .about-reference-founder strong,
+.app-shell[data-theme="light"] .about-reference-section h2,
+.app-shell[data-theme="light"] .about-reference-badge,
+.app-shell[data-theme="light"] .about-reference-socials a { color:#0b1220; }
+.app-shell[data-theme="light"] .about-reference-copy > p,
+.app-shell[data-theme="light"] .about-reference-founder span,
+.app-shell[data-theme="light"] .about-reference-stats span,
+.app-shell[data-theme="light"] .about-reference-text p,
+.app-shell[data-theme="light"] .about-reference-highlights li,
+.app-shell[data-theme="light"] .about-reference-socials small { color:#5b6577; }
+.app-shell[data-theme="light"] .about-reference-founder,
+.app-shell[data-theme="light"] .about-reference-stats div,
+.app-shell[data-theme="light"] .about-reference-badge,
+.app-shell[data-theme="light"] .about-reference-highlights li,
+.app-shell[data-theme="light"] .about-reference-socials a { background:#fff;border-color:rgba(15,23,42,.10); }
+
+@media (max-width:980px) {
+  .about-reference-hero { grid-template-columns:1fr; gap:28px; }
+  .about-reference-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .about-reference-section { grid-template-columns:1fr; gap:24px; }
+  .about-reference-socials { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width:640px) {
+  .about-reference-page { padding:48px 16px 72px; }
+  .about-reference-hero { padding:48px 0 40px; }
+  .about-reference-copy h1 { font-size:42px; }
+  .about-reference-copy > p { font-size:16px; }
+  .about-reference-actions { align-items:stretch; }
+  .about-reference-primary,.about-reference-secondary { width:100%; }
+  .about-reference-stats,.about-reference-socials { grid-template-columns:1fr; }
+  .about-reference-founder { align-items:flex-start; }
+}

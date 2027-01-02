@@ -4,7 +4,9 @@ import hljs from "../../utils/hljs";
 import { scrollActiveQuestionIntoView } from "../../utils/scrollQuestion";
 import "highlight.js/styles/atom-one-dark.css";
 import "../java/JavaInterview.css";
+import "./SQLInterview.css";
 import { sqlInterviewQuestions } from "../../data/sql/sqlInterviewQuestions";
+import ReferenceChrome from "../../components/ReferenceChrome";
 
 const highlightCode = (code, language) => {
   try {
@@ -155,6 +157,7 @@ function SQLInterview() {
   }, [expandedId]);
 
   return (
+    <ReferenceChrome>
     <div className="interview-page">
       <section className="interview-header">
         <div className="interview-header-content">
@@ -266,6 +269,7 @@ function SQLInterview() {
         </div>
       </section>
     </div>
+    </ReferenceChrome>
   );
 }
 

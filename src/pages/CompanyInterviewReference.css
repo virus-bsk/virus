@@ -1,0 +1,332 @@
+.company-interview-page {
+  width: 100%;
+  max-width: none;
+  padding: 152px 0 96px !important;
+  background:
+    linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px),
+    radial-gradient(circle at 18% 8%, rgba(79,124,255,.22), transparent 34rem),
+    radial-gradient(circle at 82% 14%, rgba(139,92,246,.12), transparent 30rem),
+    #050914 !important;
+  background-size:56px 56px,56px 56px,auto,auto,auto;
+  color: #dbe3f0 !important;
+}
+
+.company-interview-page > .ci-hero,
+.company-interview-page > .ci-content,
+.company-interview-page > .ci-interviews-container {
+  width:min(1200px,calc(100% - 48px));
+  margin-inline:auto;
+}
+
+.company-interview-page .ci-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 42px;
+  padding: 64px 24px 52px;
+  border:0;
+  border-bottom:1px solid rgba(148,163,184,.12);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+
+.company-interview-page .ci-hero::after {
+  content:"";
+  position:absolute;
+  width:280px;
+  height:280px;
+  right:-120px;
+  bottom:-170px;
+  border-radius:50%;
+  background:rgba(139,92,246,.22);
+  filter:blur(55px);
+  pointer-events:none;
+}
+
+.company-interview-page .ci-hero .back-button {
+  position:relative;
+  z-index:1;
+  display:inline-flex;
+  align-items:center;
+  margin-bottom:22px;
+  padding:8px 12px;
+  border:1px solid rgba(148,163,184,.18);
+  border-radius:10px;
+  background:rgba(13,20,38,.72);
+  color:#94a3b8;
+  text-decoration:none;
+}
+
+.company-interview-page .ci-title {
+  position:relative;
+  z-index:1;
+  max-width:900px;
+  margin-bottom:14px;
+  font-size:clamp(42px,5vw,64px);
+  line-height:1.02;
+  letter-spacing:-.045em;
+  background:linear-gradient(100deg,#8fb0ff,#4f7cff 55%,#22d3ee);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+
+.company-interview-page .ci-flow {
+  margin-left:10px;
+  padding:5px 12px;
+  border:1px solid rgba(79,124,255,.32);
+  border-radius:999px;
+  background:rgba(79,124,255,.12);
+  color:#8fb0ff;
+  font-size:.72rem;
+  vertical-align:middle;
+  -webkit-text-fill-color:#8fb0ff;
+}
+
+.company-interview-page .ci-subtitle {
+  position:relative;
+  z-index:1;
+  max-width:760px;
+  color:#94a3b8;
+  font-size:17px;
+  line-height:1.75;
+}
+
+.company-interview-page .ci-stats {
+  position:relative;
+  z-index:1;
+  margin-top:24px;
+  margin-bottom:22px;
+}
+
+.company-interview-page .ci-stat {
+  padding:7px 14px;
+  border:1px solid rgba(79,124,255,.24);
+  border-radius:999px;
+  background:rgba(79,124,255,.10);
+  color:#8fb0ff;
+  font-size:.82rem;
+}
+
+.company-interview-page .ci-search {
+  position:relative;
+  z-index:1;
+  max-width:520px;
+  height:48px;
+  padding:0 18px;
+  border:1px solid rgba(148,163,184,.18);
+  border-radius:12px;
+  background:rgba(5,9,20,.66);
+  color:#dbe3f0;
+  font-size:15px;
+}
+
+.company-interview-page .ci-search:focus {
+  border-color:rgba(79,124,255,.58);
+  box-shadow:0 0 0 3px rgba(79,124,255,.14);
+}
+
+.company-interview-page .ci-content {
+  max-width:1200px;
+  margin:0 auto;
+}
+
+.company-interview-page .ci-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+}
+
+.company-interview-page .ci-company-card {
+  min-height:245px;
+  padding:24px 20px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:18px;
+  background:rgba(13,20,38,.72);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.55);
+  backdrop-filter:blur(12px);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+
+.company-interview-page .ci-company-card:hover {
+  transform:translateY(-4px);
+  border-color:color-mix(in srgb,var(--ci-color) 45%,transparent);
+  box-shadow:0 24px 48px -22px color-mix(in srgb,var(--ci-color) 32%,transparent);
+}
+
+.company-interview-page .ci-company-logo {
+  width:54px;
+  height:54px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--ci-color) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--ci-color) 30%,transparent);
+  color:var(--ci-color);
+  font-size:22px;
+  font-weight:800;
+}
+
+.company-interview-page .ci-company-name {
+  color:#dbe3f0;
+  font-size:18px;
+}
+
+.company-interview-page .ci-company-years,
+.company-interview-page .ci-company-technologies,
+.company-interview-page .ci-company-meta {
+  color:#94a3b8;
+}
+
+.company-interview-page .ci-company-cta {
+  margin-top:auto;
+  color:var(--ci-color);
+  font-weight:700;
+}
+
+.company-interview-page .ci-interview-picker label {
+  color:#94a3b8;
+}
+
+.company-interview-page .ci-interview-picker select {
+  border:1px solid rgba(148,163,184,.18);
+  border-radius:10px;
+  background:#0c1324;
+  color:#dbe3f0;
+}
+
+.company-interview-page .ci-round-filter {
+  border:1px solid rgba(148,163,184,.18);
+  border-radius:999px;
+  background:rgba(13,20,38,.72);
+  color:#94a3b8;
+}
+
+.company-interview-page .ci-round-filter:hover,
+.company-interview-page .ci-round-filter.active {
+  border-color:rgba(79,124,255,.42);
+  background:rgba(79,124,255,.12);
+  color:#8fb0ff;
+}
+
+.company-interview-page .ci-interview-section,
+.company-interview-page .ci-round-block,
+.company-interview-page .ci-question {
+  border:1px solid rgba(148,163,184,.14);
+  background:rgba(13,20,38,.72);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.55);
+}
+
+.company-interview-page .ci-interview-section:hover,
+.company-interview-page .ci-round-block:hover,
+.company-interview-page .ci-question:hover {
+  border-color:rgba(79,124,255,.42);
+}
+
+.company-interview-page .ci-interview-header,
+.company-interview-page .ci-round-header {
+  border-bottom:1px solid rgba(148,163,184,.12);
+}
+
+.company-interview-page .ci-interview-name,
+.company-interview-page .ci-round-title,
+.company-interview-page .ci-q-text,
+.company-interview-page .ci-answer-h3 {
+  color:#dbe3f0;
+}
+
+.company-interview-page .ci-interview-meta,
+.company-interview-page .ci-answer-text,
+.company-interview-page .ci-answer-list li {
+  color:#94a3b8;
+}
+
+.app-shell[data-theme="light"] .company-interview-page {
+  background:
+    linear-gradient(rgba(15,23,42,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(15,23,42,.045) 1px,transparent 1px),
+    radial-gradient(circle at 18% 8%, rgba(79,124,255,.10), transparent 34rem),
+    radial-gradient(circle at 82% 14%, rgba(139,92,246,.07), transparent 30rem),
+    #f5f7fb !important;
+  background-size:56px 56px,56px 56px,auto,auto,auto;
+  color:#334155 !important;
+}
+
+.app-shell[data-theme="light"] .company-interview-page .ci-hero {
+  background:transparent;
+  border-bottom-color:rgba(15,23,42,.10);
+}
+
+.app-shell[data-theme="light"] .company-interview-page .ci-title {
+  background:linear-gradient(100deg,#2f5bff,#4f46e5 45%,#0891b2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+
+.app-shell[data-theme="light"] .company-interview-page .ci-subtitle,
+.app-shell[data-theme="light"] .company-interview-page .ci-company-years,
+.app-shell[data-theme="light"] .company-interview-page .ci-company-technologies,
+.app-shell[data-theme="light"] .company-interview-page .ci-company-meta,
+.app-shell[data-theme="light"] .company-interview-page .ci-interview-meta,
+.app-shell[data-theme="light"] .company-interview-page .ci-answer-text,
+.app-shell[data-theme="light"] .company-interview-page .ci-answer-list li {
+  color:#5b6577;
+}
+
+.app-shell[data-theme="light"] .company-interview-page .ci-company-card,
+.app-shell[data-theme="light"] .company-interview-page .ci-interview-section,
+.app-shell[data-theme="light"] .company-interview-page .ci-round-block,
+.app-shell[data-theme="light"] .company-interview-page .ci-question {
+  background:#fff;
+  border-color:rgba(15,23,42,.10);
+  box-shadow:0 18px 40px -22px rgba(15,23,42,.25);
+}
+
+.app-shell[data-theme="light"] .company-interview-page .ci-company-name,
+.app-shell[data-theme="light"] .company-interview-page .ci-interview-name,
+.app-shell[data-theme="light"] .company-interview-page .ci-round-title,
+.app-shell[data-theme="light"] .company-interview-page .ci-q-text,
+.app-shell[data-theme="light"] .company-interview-page .ci-answer-h3 {
+  color:#0b1220;
+}
+
+@media (max-width:980px) {
+  .company-interview-page > .ci-hero,
+  .company-interview-page > .ci-content,
+  .company-interview-page > .ci-interviews-container {
+    width:min(1200px,calc(100% - 32px));
+  }
+  .company-interview-page .ci-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .company-interview-page .ci-hero {
+    padding:48px 32px;
+  }
+}
+
+@media (max-width:640px) {
+  .company-interview-page {
+    padding:96px 0 72px !important;
+  }
+  .company-interview-page > .ci-hero,
+  .company-interview-page > .ci-content,
+  .company-interview-page > .ci-interviews-container {
+    width:min(1200px,calc(100% - 32px));
+  }
+  .company-interview-page .ci-hero {
+    padding:40px 0 32px;
+    border-radius:0;
+  }
+  .company-interview-page .ci-title {
+    font-size:38px;
+  }
+  .company-interview-page .ci-grid {
+    grid-template-columns:1fr;
+  }
+  .company-interview-page .ci-search {
+    max-width:none;
+  }
+}

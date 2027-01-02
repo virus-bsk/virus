@@ -1,8 +1,14 @@
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect, lazy, Suspense } from "react";
 import "./App.css";
+import "./referenceStyle.css";
+import "./innerReference.css";
 import NavBar from "./components/NavBar";
 import AppBreadcrumbs from "./components/AppBreadcrumbs";
+import {
+  ReferenceChromeHeader,
+  ReferenceChromeFooter,
+} from "./components/ReferenceChrome";
 import ConfigBanner from "./components/ConfigBanner";
 import RequireAuth from "./components/RequireAuth";
 import RequireAdmin from "./components/RequireAdmin";
@@ -232,6 +238,7 @@ const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
 const Admin = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const VenkateshBharath = lazy(() => import("./pages/VenkateshBharath"));
+const About = lazy(() => import("./pages/About"));
 
 // Restores the original route after GitHub Pages 404 redirect.
 // When a user refreshes /login, GitHub Pages serves 404.html which
@@ -271,25 +278,74 @@ function PlatformChrome({
   onToggleTheme,
 }) {
   const { pathname } = useLocation();
+  const isUtilityRoute =
+    pathname !== "/" &&
+    !/^\/sql(?:\/|$)/.test(pathname) &&
+    !/^\/(roadmap|java(?:\/|$)|javascript(?:\/|$)|reactjs(?:\/|$)|spring-boot(?:\/|$)|microservices(?:\/|$)|kafka(?:\/|$)|reactive-programming(?:\/|$)|dsa(?:\/|$)|system-design(?:\/|$)|company-interview(?:\/|$))/.test(pathname) &&
+    !/^\/maang(?:\/|$)/.test(pathname) &&
+    !/^\/venkatesh-bharath(?:\/|$)/.test(pathname);
+
+  useEffect(() => {
+    document.body.classList.toggle("reference-chrome-utility", isUtilityRoute);
+    return () => document.body.classList.remove("reference-chrome-utility");
+  }, [isUtilityRoute]);
+
+  if (pathname === "/") {
+    return null;
+  }
+
+  if (/^\/sql(?:\/|$)/.test(pathname)) {
+    return null;
+  }
+
+  if (
+    /^\/(roadmap|java(?:\/|$)|javascript(?:\/|$)|reactjs(?:\/|$)|spring-boot(?:\/|$)|microservices(?:\/|$)|kafka(?:\/|$)|reactive-programming(?:\/|$)|dsa(?:\/|$)|system-design(?:\/|$)|company-interview(?:\/|$))/.test(pathname)
+  ) {
+    return null;
+  }
 
   if (/^\/venkatesh-bharath(?:\/|$)/.test(pathname)) {
     return null;
   }
 
+  if (/^\/maang(?:\/|$)/.test(pathname)) {
+    return (
+      <>
+        <ConfigBanner />
+        <div className="navbar-container">
+          <NavBar
+            onOpenChangePassword={onOpenChangePassword}
+            onOpenFounder={onOpenFounder}
+            theme={theme}
+            onToggleTheme={onToggleTheme}
+          />
+        </div>
+        <AppBreadcrumbs />
+      </>
+    );
+  }
+
   return (
     <>
       <ConfigBanner />
-      <div className="navbar-container">
-        <NavBar
-          onOpenChangePassword={onOpenChangePassword}
-          onOpenFounder={onOpenFounder}
-          theme={theme}
-          onToggleTheme={onToggleTheme}
-        />
-      </div>
+      <ReferenceChromeHeader theme={theme} onToggleTheme={onToggleTheme} />
       <AppBreadcrumbs />
     </>
   );
+}
+
+function PlatformFooter() {
+  const { pathname } = useLocation();
+  if (
+    pathname === "/" ||
+    /^\/sql(?:\/|$)/.test(pathname) ||
+    /^\/venkatesh-bharath(?:\/|$)/.test(pathname) ||
+    /^\/(roadmap|java(?:\/|$)|javascript(?:\/|$)|reactjs(?:\/|$)|spring-boot(?:\/|$)|microservices(?:\/|$)|kafka(?:\/|$)|reactive-programming(?:\/|$)|dsa(?:\/|$)|system-design(?:\/|$)|company-interview(?:\/|$))/.test(pathname) ||
+    /^\/maang(?:\/|$)/.test(pathname)
+  ) {
+    return null;
+  }
+  return <ReferenceChromeFooter />;
 }
 
 function App() {
@@ -304,6 +360,16 @@ function App() {
     document.body.dataset.theme = theme;
     localStorage.setItem("bsk_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const syncTheme = (event) => {
+      if (event.detail === "light" || event.detail === "dark") {
+        setTheme(event.detail);
+      }
+    };
+    window.addEventListener("bsk-theme-change", syncTheme);
+    return () => window.removeEventListener("bsk-theme-change", syncTheme);
+  }, []);
 
   const toggleTheme = () =>
     setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
@@ -333,6 +399,7 @@ function App() {
                 {/* Free routes - open to everyone, no login required */}
                 <Route path="/" element={<Home />} />
                 <Route path="/features" element={<FeaturesPage />} />
+                <Route path="/about" element={<About />} />
                 <Route path="/roadmap" element={<Roadmap90Day />} />
                 <Route path="/java" element={<JavaTopics />} />
                 <Route path="/java/course" element={<JavaCourse />} />
@@ -877,6 +944,7 @@ function App() {
               </Routes>
             </Suspense>
           </main>
+          <PlatformFooter />
 
           <Suspense fallback={null}>
             {showChangePassword && (

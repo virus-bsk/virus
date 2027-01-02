@@ -4,7 +4,9 @@ import hljs from "../utils/hljs";
 import { scrollActiveQuestionIntoView } from "../utils/scrollQuestion";
 import "highlight.js/styles/atom-one-dark.css";
 import { companies, totalCompanyQuestions } from "../data/companyInterviews";
+import ReferenceChrome from "../components/ReferenceChrome";
 import "./CompanyInterview.css";
+import "./CompanyInterviewReference.css";
 
 // Syntax highlight code using Highlight.js (same pattern as other pages)
 const highlightCode = (code, language) => {
@@ -296,7 +298,7 @@ function countInterviewQuestions(interview) {
   );
 }
 
-function CompanyInterview() {
+function CompanyInterviewContent() {
   const navigate = useNavigate();
   const { companyId } = useParams();
   const [expandedId, setExpandedId] = useState(null);
@@ -701,6 +703,14 @@ function CompanyInterview() {
         )}
       </section>
     </div>
+  );
+}
+
+function CompanyInterview() {
+  return (
+    <ReferenceChrome>
+      <CompanyInterviewContent />
+    </ReferenceChrome>
   );
 }
 

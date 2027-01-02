@@ -1,0 +1,324 @@
+.reference-chrome-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 72px;
+  background: rgba(5,9,20,.72);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid rgba(148,163,184,.12);
+}
+
+.reference-chrome-container {
+  width: min(1200px,100% - 48px);
+  margin-inline: auto;
+}
+
+.reference-chrome-nav {
+  height: 72px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.reference-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-shrink:0;
+  color:inherit;
+  text-decoration:none;
+}
+
+.reference-brand-mark {
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1d4ed8,#4f7cff 55%,#22d3ee);
+  box-shadow:0 10px 24px -10px rgba(79,124,255,.9),inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+.reference-brand-mark img {
+  width:40px;
+  height:40px;
+  object-fit:contain;
+}
+
+.reference-brand-text {
+  display:flex;
+  flex-direction:column;
+  line-height:1.1;
+}
+
+.reference-brand-name {
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:#f8fafc;
+}
+
+.reference-brand-name span { color:#4f7cff; }
+.reference-brand-tag { margin-top:3px;font-size:11px;font-weight:500;letter-spacing:.06em;color:#94a3b8; }
+
+.reference-chrome-menu {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.reference-chrome-links {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.reference-chrome-links a {
+  display:inline-flex;
+  align-items:center;
+  height:38px;
+  padding:0 14px;
+  border-radius:10px;
+  font-size:14.5px;
+  font-weight:500;
+  color:#94a3b8;
+  text-decoration:none;
+}
+
+.reference-chrome-links a:hover {
+  color:#f8fafc;
+  background:#121b31;
+}
+
+.reference-chrome-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.reference-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:38px;
+  padding:0 15px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+  border:1px solid rgba(148,163,184,.12);
+}
+
+.reference-btn-ghost {
+  color:#dbe3f0;
+  background:rgba(13,20,38,.72);
+}
+
+.reference-btn-primary {
+  color:#fff;
+  background:#4f7cff;
+  border-color:#4f7cff;
+}
+
+.reference-chrome-tools {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.reference-chrome-theme {
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(148,163,184,.12);
+  border-radius:12px;
+  color:#94a3b8;
+  background:rgba(13,20,38,.72);
+  cursor:pointer;
+  font-size:18px;
+}
+
+.reference-chrome-menu-button { display:none; }
+
+.reference-chrome-footer {
+  padding:48px 0 104px;
+  border-top:1px solid rgba(148,163,184,.12);
+  background:#050914;
+  color:#dbe3f0;
+}
+
+.app-shell .sql-course-page {
+  padding-top: 152px !important;
+}
+
+.app-shell .sd-page {
+  padding-top: 152px !important;
+}
+
+.app-shell .roadmap-page .hero {
+  padding-top: 152px !important;
+}
+
+.app-shell .dsa-leetcode-page {
+  padding-top: 152px !important;
+}
+
+.app-shell .java-coding-page {
+  padding-top: 72px !important;
+}
+
+.app-shell .company-interview-page {
+  padding-top: 152px !important;
+}
+
+body.reference-chrome-utility .page-container {
+  padding-top: 72px;
+}
+
+.reference-chrome-footer-top {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+
+.reference-chrome-footer-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 24px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.reference-chrome-footer-links a,
+.reference-footer-link {
+  font-size:14.5px;
+  color:#94a3b8;
+  text-decoration:none;
+  background:none;
+  border:0;
+  padding:0;
+  cursor:pointer;
+}
+
+.reference-chrome-footer-links a:hover,
+.reference-footer-link:hover { color:#f8fafc; }
+
+.reference-chrome-footer-bottom {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:32px;
+  padding-top:24px;
+  border-top:1px solid rgba(148,163,184,.12);
+  font-size:13.5px;
+  color:#64748b;
+}
+
+.app-shell[data-theme="light"] .reference-chrome-header {
+  background:rgba(245,247,251,.78);
+  border-bottom-color:rgba(15,23,42,.08);
+}
+
+.app-shell[data-theme="light"] .reference-brand-name { color:#0b1220; }
+.app-shell[data-theme="light"] .reference-brand-tag,
+.app-shell[data-theme="light"] .reference-chrome-links a,
+.app-shell[data-theme="light"] .reference-chrome-footer-links a,
+.app-shell[data-theme="light"] .reference-footer-link { color:#5b6577; }
+.app-shell[data-theme="light"] .reference-chrome-footer {
+  background:#f5f7fb;
+  color:#334155;
+  border-top-color:rgba(15,23,42,.08);
+}
+.app-shell[data-theme="light"] .reference-chrome-footer-bottom {
+  border-top-color:rgba(15,23,42,.08);
+}
+
+@media (max-width:980px) {
+  .reference-chrome-menu-button {
+    display:flex;
+    margin-left:auto;
+    width:40px;
+    height:40px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border:1px solid rgba(148,163,184,.12);
+    border-radius:12px;
+    background:rgba(13,20,38,.72);
+    cursor:pointer;
+  }
+  .reference-chrome-menu-button span {
+    width:18px;
+    height:2px;
+    background:#94a3b8;
+  }
+  .reference-chrome-menu {
+    position:fixed;
+    top:72px;
+    left:0;
+    right:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:16px;
+    padding:16px 24px 24px;
+    background:#080e1d;
+    border-bottom:1px solid rgba(148,163,184,.12);
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(-8px);
+  }
+  .reference-chrome-menu.is-open {
+    opacity:1;
+    visibility:visible;
+    transform:none;
+  }
+  .reference-chrome-links {
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .reference-chrome-links a {
+    height:46px;
+    font-size:16px;
+  }
+  .reference-chrome-actions {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .reference-chrome-tools { display:none; }
+}
+
+@media (max-width:640px) {
+  .reference-chrome-container { width:min(1200px,100% - 32px); }
+  .reference-chrome-footer { padding:48px 0 72px; }
+  .reference-chrome-footer-top { align-items:flex-start; }
+  .reference-chrome-footer-links { gap:8px 16px; }
+  .app-shell .sql-course-page {
+    padding-top: 96px !important;
+  }
+  .app-shell .sd-page {
+    padding-top: 96px !important;
+  }
+  .app-shell .roadmap-page .hero {
+    padding-top: 96px !important;
+  }
+  .app-shell .dsa-leetcode-page {
+    padding-top: 96px !important;
+  }
+  .app-shell .company-interview-page {
+    padding-top: 96px !important;
+  }
+}
