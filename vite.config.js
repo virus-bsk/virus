@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
 
     server: {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+        Pragma: "no-cache",
+        Expires: "0",
+      },
       watch: {
         // Polling avoids Windows EBUSY file watch errors on locked files
         usePolling: true,

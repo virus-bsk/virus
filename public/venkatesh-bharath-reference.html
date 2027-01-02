@@ -607,7 +607,7 @@ button{font:inherit;color:inherit}
    </div>
    <div class="cta reveal" style="--d:.24s">
     <a class="btn btn-p" href="#projects">See my work<svg class="ic ic-arrow"><use href="#i-arrow"/></svg></a>
-    <a class="btn btn-g" href="/VenkateshBharath.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-download"/></svg>R&eacute;sum&eacute; (PDF)</a>
+    <a class="btn btn-g" href="VenkateshBharathResume.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-download"/></svg>R&eacute;sum&eacute; (PDF)</a>
     <a class="btn btn-g" href="mailto:bharathbsk97@gmail.com?subject=Opportunity%20for%20Venkatesh%20Bharath"><svg class="ic"><use href="#i-mail"/></svg>Email me</a>
    </div>
    <div class="social reveal" style="--d:.3s">
@@ -1088,7 +1088,7 @@ button{font:inherit;color:inherit}
    <div class="c-btns">
     <a class="btn btn-p" href="mailto:bharathbsk97@gmail.com?subject=Opportunity%20for%20Venkatesh%20Bharath"><svg class="ic"><use href="#i-mail"/></svg>Email me</a>
     <button class="btn btn-g" type="button" data-copy="bharathbsk97@gmail.com"><svg class="ic"><use href="#i-copy"/></svg>Copy email</button>
-    <a class="btn btn-g" href="/VenkateshBharath.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-download"/></svg>R&eacute;sum&eacute; (PDF)</a>
+    <a class="btn btn-g" href="VenkateshBharathResume.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-download"/></svg>R&eacute;sum&eacute; (PDF)</a>
     <a class="btn btn-g" href="https://www.linkedin.com/in/venkatesh-bharath-3874a11a6" target="_blank" rel="noopener"><svg class="ic"><use href="#i-linkedin"/></svg>LinkedIn</a>
    </div>
    <div class="c-links">
@@ -1336,7 +1336,7 @@ button{font:inherit;color:inherit}
    If it fails or times out, the built-in answers are used. Never put an API key in this page. */
 var AI_ENDPOINT='';
 var EMAIL='bharathbsk97@gmail.com';
-var U={li:'https://www.linkedin.com/in/venkatesh-bharath-3874a11a6',gh:'https://github.com/Venkatesh-Bharath',lc:'https://leetcode.com/bharathbsk97/',yt:'https://www.youtube.com/@bskcoding',cv:'/VenkateshBharath.pdf',web:'https://bskcoding.com'};
+var U={li:'https://www.linkedin.com/in/venkatesh-bharath-3874a11a6',gh:'https://github.com/Venkatesh-Bharath',lc:'https://leetcode.com/bharathbsk97/',yt:'https://www.youtube.com/@bskcoding',cv:'VenkateshBharathResume.pdf',web:'https://bskcoding.com'};
 function A(h,t){return '<a href="'+h+'" target="_blank" rel="noopener">'+t+'</a>';}
 var MAIL='<a href="mailto:'+EMAIL+'">'+EMAIL+'</a>',EM='<a href="mailto:'+EMAIL+'">email him</a>';
 function Y(){return Math.max(1,Math.floor((Date.now()-new Date(2021,10,2))/315576e5))+'+';}
@@ -1365,7 +1365,7 @@ var I=[
  function(){return ul(['<strong>MCA</strong>, JNTU &middot; Siddhartha Institute of Engineering &amp; Technology, Puttur (2019 &ndash; 2021)','<strong>B.Sc. Computer Science</strong>, SVU University, Tirupati (2016 &ndash; 2019)']);},
  ['Certifications','Experience timeline','Tech stack']],
 ['resume','resume|cv|download|pdf|biodata',
- function(){return '<p>Here&rsquo;s his r&eacute;sum&eacute;: '+A(U.cv,'VenkateshBharath.pdf')+'</p>';},
+ function(){return '<p>Here&rsquo;s his r&eacute;sum&eacute;: '+A(U.cv,'VenkateshBharathResume.pdf')+'</p>';},
  ['Contact','Experience timeline','Key projects']],
 ['salary','salary|ctc|compensation|package|pay|expected|expectation|expectations|lpa|rate|stipend',
  function(){return '<p>Compensation is best discussed directly. Please '+EM+' with the role details.</p>';},
@@ -1512,11 +1512,12 @@ F.addEventListener('click',function(){open();});
 $('aiClose').addEventListener('click',close);
 $('aiClear').addEventListener('click',function(){gen++;busy=false;SD.disabled=false;LG.innerHTML='';H=[];hello();IN.focus();});
 FM.addEventListener('submit',function(e){e.preventDefault();if(busy)return;var v=IN.value;IN.value='';ask(v);});
-SG.addEventListener('click',function(e){var b=e.target.closest('button');if(b)ask(b.textContent);});
+SG.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(b)ask(b.textContent);});
 LG.addEventListener('click',function(e){if(e.target.closest('a[href^="#"]')&&mq.matches)close();});
 document.addEventListener('click',function(e){if(!e.target.closest)return;var o=e.target.closest('[data-ai-open],[data-ai-ask]');
  if(o){e.preventDefault();open(o.getAttribute('data-ai-ask'));return;}
- if(isOpen()&&mq.matches&&!e.target.closest('#aiPanel,#aiDock'))close();});
+ var path=e.composedPath?e.composedPath():[];
+ if(isOpen()&&mq.matches&&path.indexOf(P)<0&&path.indexOf($('aiDock'))<0)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen())close();});
 var seen=null;try{seen=sessionStorage.getItem('vb-ai-nudge');}catch(e){}
 if(NG&&!seen)setTimeout(function(){if(!isOpen()&&!NOFF){NG.classList.add('show');setTimeout(function(){nudge(false);},12000);}},6000);

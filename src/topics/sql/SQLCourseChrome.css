@@ -1,0 +1,258 @@
+.sql-chrome-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 72px;
+  background: rgba(5, 9, 20, 0.72);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.sql-chrome-container {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.sql-chrome-nav {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sql-chrome-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sql-chrome-brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f7cff 55%, #22d3ee 100%);
+  box-shadow: 0 10px 24px -10px rgba(79, 124, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.sql-chrome-brand-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sql-chrome-brand > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.sql-chrome-brand b {
+  color: #f8fafc;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.sql-chrome-brand b span {
+  color: #4f7cff;
+}
+
+.sql-chrome-brand small {
+  margin-top: 3px;
+  color: #94a3b8;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.sql-chrome-menu {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sql-chrome-menu ul,
+.sql-chrome-footer ul {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sql-chrome-menu ul a {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.sql-chrome-menu ul a:hover {
+  color: #f8fafc;
+  background: #121b31;
+}
+
+.sql-chrome-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sql-chrome-btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.sql-chrome-btn.ghost {
+  color: #f8fafc;
+  background: rgba(13, 20, 38, 0.72);
+}
+
+.sql-chrome-btn.primary {
+  color: #fff;
+  background: linear-gradient(180deg, #658dff 0%, #3b63f0 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.sql-chrome-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.sql-chrome-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  background: rgba(13, 20, 38, 0.72);
+  color: #dbe3f0;
+  cursor: pointer;
+}
+
+.sql-chrome-burger {
+  display: none;
+}
+
+.sql-chrome-burger span {
+  width: 18px;
+  height: 2px;
+  display: block;
+  margin: 2px;
+  background: currentColor;
+}
+
+.sql-chrome-footer {
+  padding: 48px 0 104px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.sql-chrome-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.sql-chrome-footer ul {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.sql-chrome-footer ul a {
+  color: #94a3b8;
+  font-size: 14.5px;
+}
+
+.sql-chrome-footer ul a:hover {
+  color: #f8fafc;
+}
+
+.sql-chrome-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+@media (max-width: 980px) {
+  .sql-chrome-burger {
+    display: grid;
+  }
+
+  .sql-chrome-menu {
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 24px 24px;
+    background: #080e1d;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+
+  .sql-chrome-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .sql-chrome-menu ul,
+  .sql-chrome-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sql-chrome-menu ul a,
+  .sql-chrome-btn {
+    width: 100%;
+    height: 46px;
+  }
+}
+
+@media (max-width: 620px) {
+  .sql-chrome-container {
+    width: min(1200px, calc(100% - 32px));
+  }
+
+  .sql-chrome-brand small {
+    display: none;
+  }
+
+  .sql-chrome-footer {
+    padding: 48px 0 72px;
+  }
+}
